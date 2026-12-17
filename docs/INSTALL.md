@@ -8,7 +8,7 @@ Download `RoamShield-<version>.apk` from the latest GitHub Release, or use the A
 
 ## 2. Install it
 
-Choose one way.
+Choose one way. In India (and other regions with Play Protect's enhanced fraud protection), use B: from version 0.3 the app has an accessibility service for the lock screen guard, and Play Protect blocks such apps when they are installed from a browser, Files or a chat app, with no "Install anyway" button. Installs over USB with adb are not blocked.
 
 ### A. Straight on the phone
 
