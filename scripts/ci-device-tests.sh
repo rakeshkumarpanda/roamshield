@@ -85,10 +85,10 @@ panel_nodes() {
     | grep -iE 'qs_|quick_|tile_|brightness|global_actions|power|restart|emergency|lockdown|screenshot' \
     | sed -E 's/.*(text="[^"]*").*(resource-id="[^"]*").*(content-desc="[^"]*").*(bounds="[^"]*").*/\1 \2 \3 \4/' | head -40 || true
 }
-# Hold the power button for 2 seconds. A quick long-press event is too short for the power menu.
+# Opens the power menu. Holding the emulator's power button does not open it, so the debug
+# build's test hook opens the same system power menu through accessibility.
 long_power() {
-  adb shell input keyevent --duration 2000 KEYCODE_POWER \
-    || { adb emu event send EV_KEY:KEY_POWER:1; sleep 2; adb emu event send EV_KEY:KEY_POWER:0; }
+  adb shell am broadcast -n "$APP/.debug.GuardTestReceiver" > /dev/null
 }
 lock_phone() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }
 guard_log() { adb logcat -d -s RoamShieldGuard:* > "$LOGS/logcat-guard-$1.txt" || true; cat "$LOGS/logcat-guard-$1.txt"; }

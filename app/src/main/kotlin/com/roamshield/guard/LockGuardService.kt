@@ -33,6 +33,7 @@ class LockGuardService : AccessibilityService() {
     private var switchListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
     override fun onServiceConnected() {
+        instance = this
         keyguard = getSystemService(KeyguardManager::class.java)
         // Read from device-protected storage, so this also works after a restart before the first unlock.
         enabled = GuardSwitch.isOn(this)
@@ -116,11 +117,16 @@ class LockGuardService : AccessibilityService() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         switchListener?.let { GuardSwitch.stopListening(this, it) }
+        if (instance === this) instance = null
         super.onDestroy()
     }
 
     companion object {
         const val TAG = "RoamShieldGuard"
+
+        /** The running service, if any. Used only by the debug build's CI test hook. */
+        @Volatile var instance: LockGuardService? = null
+            private set
         private const val SYSTEM_UI = "com.android.systemui"
 
         /** True when the user has switched this service on in the phone's Accessibility settings. */
