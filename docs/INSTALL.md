@@ -62,3 +62,13 @@ Install the new APK over the old one. Your rules and history stay. If Android sa
 | A wanted caller was blocked | In History tap the call, then "Always allow". Allow rules beat every block rule. |
 | No labels appear | Allow notifications for RoamShield in Android settings, and check the switches in Settings, Notifications. |
 | A saved contact was not screened | That is by design. Android never sends calls from contacts to screening apps. |
+
+## Signing a CI build yourself
+
+If the GitHub signing secrets are not set, CI signs the APK with a throwaway debug key. To give it your own release key, so that later versions install over it:
+
+```bash
+pip install cryptography
+python3 scripts/sign-apk.py release.jks PASSWORD ALIAS RoamShield-main.apk RoamShield-signed.apk
+apksigner verify -v RoamShield-signed.apk   # optional, from Android SDK build-tools
+```
