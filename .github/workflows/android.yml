@@ -113,7 +113,10 @@ jobs:
         with:
           name: apks
           path: apks
+      # Without the signing secrets the APK carries a throwaway debug key, so the release
+      # stays a draft that only repository owners can see.
       - uses: softprops/action-gh-release@v2
         with:
           files: apks/RoamShield-*.apk
           generate_release_notes: true
+          draft: ${{ secrets.RS_KEYSTORE_B64 == '' }}
