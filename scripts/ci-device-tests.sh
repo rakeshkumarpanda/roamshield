@@ -74,6 +74,9 @@ grep -qi "lock screen guard\|LockGuardService" "$LOGS/accessibility.txt" || { ec
 open_tab 3; shot "light-5-settings-guard"
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin 1234
+# Make a long press on power open the power menu, as on most phones, not the assistant.
+echo "power_button_long_press was $(adb shell settings get global power_button_long_press | tr -d '\r')"
+adb shell settings put global power_button_long_press 1
 ui_dump() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true; adb exec-out cat /sdcard/ui.xml > "$LOGS/$1.xml" 2>/dev/null || true; }
 # Prints the panel-related nodes of a dump, with their bounds, for tuning the detector.
 panel_nodes() {
@@ -116,6 +119,7 @@ long_power
 sleep 1; ui_dump guard-2-power-menu; panel_nodes guard-2-power-menu
 sleep 2; shot "guard-2-power-menu-locked"
 guard_log power
+adb shell dumpsys window | grep -iE "mCurrentFocus|GlobalActions|ActionsDialog" | head -5 || true
 grep -q "Closed the power menu" "$LOGS/logcat-guard-power.txt" || { echo "::error::The power menu stayed open on the lock screen"; exit 1; }
 
 echo "-- after a restart, before the first unlock, the power menu must still close"
