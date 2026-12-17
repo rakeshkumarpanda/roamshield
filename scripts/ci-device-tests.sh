@@ -75,6 +75,13 @@ open_tab 3; shot "light-5-settings-guard"
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin 1234
 ui_dump() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true; adb exec-out cat /sdcard/ui.xml > "$LOGS/$1.xml" 2>/dev/null || true; }
+# Prints the panel-related nodes of a dump, with their bounds, for tuning the detector.
+panel_nodes() {
+  echo "-- $1: focus $(adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r')"
+  grep -o '<node [^>]*>' "$LOGS/$1.xml" 2>/dev/null \
+    | grep -iE 'qs_|quick_|tile_|brightness|global_actions|power|restart|emergency|lockdown|screenshot' \
+    | sed -E 's/.*(text="[^"]*").*(resource-id="[^"]*").*(content-desc="[^"]*").*(bounds="[^"]*").*/\1 \2 \3 \4/' | head -40 || true
+}
 lock_phone() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }
 guard_log() { adb logcat -d -s RoamShieldGuard:* > "$LOGS/logcat-guard-$1.txt" || true; cat "$LOGS/logcat-guard-$1.txt"; }
 lock_phone
@@ -92,14 +99,15 @@ fi
 adb logcat -c
 adb shell cmd statusbar expand-settings
 sleep 1; ui_dump guard-1-quick-settings
-grep -o 'resource-id="[^"]*"' "$LOGS/guard-1-quick-settings.xml" | sort -u | head -60 || true
+panel_nodes guard-1-quick-settings
 sleep 2; shot "guard-1-quick-settings-locked"
 guard_log qs
+sleep 2; ui_dump guard-1b-after-close; panel_nodes guard-1b-after-close
 grep -q "Closed Quick Settings" "$LOGS/logcat-guard-qs.txt" || { echo "::error::Quick Settings stayed open on the lock screen"; exit 1; }
 
 adb logcat -c
 adb shell input keyevent --longpress KEYCODE_POWER
-sleep 1; ui_dump guard-2-power-menu
+sleep 1; ui_dump guard-2-power-menu; panel_nodes guard-2-power-menu
 sleep 2; shot "guard-2-power-menu-locked"
 guard_log power
 grep -q "Closed the power menu" "$LOGS/logcat-guard-power.txt" || { echo "::error::The power menu stayed open on the lock screen"; exit 1; }
