@@ -10,9 +10,11 @@ import android.view.accessibility.AccessibilityNodeInfo
 internal object PanelDetector {
     private const val MAX_NODES = 400
 
+    // Only ids that exist while the panel is pulled down. Containers such as qs_frame and
+    // quick_settings_container stay in the lock screen's view tree even when it is closed.
     private val quickSettingsIds = setOf(
-        "quick_qs_panel", "quick_settings_panel", "qs_footer_actions", "qs_header",
-        "quick_settings_container", "qs_container", "expanded_qs_scroll_view",
+        "quick_qs_panel", "quick_settings_panel", "qs_footer_actions", "qs_pager",
+        "tile_page", "tile_label", "brightness_slider",
     )
     private val quickSettingsLabels = setOf(
         "internet", "wi-fi", "wifi", "bluetooth", "airplane mode", "aeroplane mode",
