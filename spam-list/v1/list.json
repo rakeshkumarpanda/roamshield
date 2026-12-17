@@ -1,0 +1,13 @@
+{
+  "format": "roamshield-spam-list",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00Z",
+  "entries": [
+    {
+      "type": "PREFIX",
+      "value": "+91140",
+      "category": "TELEMARKETING",
+      "label": "Telemarketing 140 series (TRAI)"
+    }
+  ]
+}
