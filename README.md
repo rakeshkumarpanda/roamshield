@@ -83,7 +83,7 @@ Without signing secrets the CI release APK is signed with a throwaway debug key,
 | `RS_KEY_ALIAS` | Key alias |
 | `RS_KEY_PASSWORD` | Key password |
 
-Pushing a tag such as `v0.1.1` then publishes a GitHub Release with the signed APK.
+Pushing a tag such as `v0.1.1` then publishes a GitHub Release with the signed APK. Every push to `main` also leaves a draft release with its APK, which only people with write access can see.
 
 ## Permissions
 
