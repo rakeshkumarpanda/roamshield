@@ -119,7 +119,8 @@ fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onSelect:
                 selected = option == selected,
                 onClick = { onSelect(option) },
                 shape = SegmentedButtonDefaults.itemShape(index = i, count = options.size),
-                label = { Text(label(option), maxLines = 1) },
+                icon = {},
+                label = { Text(label(option), maxLines = 1, softWrap = false) },
             )
         }
     }

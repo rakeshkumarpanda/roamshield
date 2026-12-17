@@ -45,7 +45,7 @@ class AppContainer(private val context: Context, val db: AppDatabase = AppDataba
         notifier.createChannels()
         SpamListWorker.schedule(context)
         appScope.launch {
-            if (settings.current().spamList.lastChecked == 0L) SpamListWorker.runSoon(context)
+            settings.current().spamList.let { if (it.lastChecked == 0L || it.entries == 0) SpamListWorker.runSoon(context) }
         }
         appScope.launch {
             // Load phone metadata and rules early, so the first call is screened fast.

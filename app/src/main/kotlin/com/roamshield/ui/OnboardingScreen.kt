@@ -107,13 +107,16 @@ private fun StepCard(icon: ImageVector, title: String, body: String, done: Boole
         ListItem(
             leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
-            supportingContent = { Text(body) },
-            trailingContent = {
-                if (done) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
-                } else {
-                    FilledTonalButton(onClick = onClick) { Text(button) }
+            supportingContent = {
+                Column {
+                    Text(body)
+                    if (!done) {
+                        FilledTonalButton(onClick = onClick, modifier = Modifier.padding(top = 8.dp)) { Text(button) }
+                    }
                 }
+            },
+            trailingContent = {
+                if (done) Icon(Icons.Filled.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.primary)
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
