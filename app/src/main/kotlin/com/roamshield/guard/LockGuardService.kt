@@ -37,6 +37,7 @@ class LockGuardService : AccessibilityService() {
         // Read from device-protected storage, so this also works after a restart before the first unlock.
         enabled = GuardSwitch.isOn(this)
         Log.i(TAG, "Lock screen guard connected, switch ${if (enabled) "on" else "off"}")
+        switchListener?.let { GuardSwitch.stopListening(this, it) }
         switchListener = GuardSwitch.listen(this) {
             enabled = it
             Log.i(TAG, if (it) "Lock screen guard on" else "Lock screen guard off")
@@ -102,10 +103,11 @@ class LockGuardService : AccessibilityService() {
     private fun closeShade(how: String) {
         if (!mayAct()) return
         Log.i(TAG, "Closed Quick Settings on the lock screen ($how)")
+        // On the lock screen, collapsing the shade alone leaves Quick Settings open over the
+        // keyguard. Back closes it there, then the shade collapse tidies up what is left.
+        performGlobalAction(GLOBAL_ACTION_BACK)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
-        } else {
-            performGlobalAction(GLOBAL_ACTION_BACK)
+            handler.postDelayed({ performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE) }, 120)
         }
     }
 

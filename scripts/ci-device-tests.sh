@@ -103,7 +103,8 @@ panel_nodes guard-1-quick-settings
 sleep 2; shot "guard-1-quick-settings-locked"
 guard_log qs
 sleep 2; ui_dump guard-1b-after-close; panel_nodes guard-1b-after-close
-grep -q "Closed Quick Settings" "$LOGS/logcat-guard-qs.txt" || { echo "::error::Quick Settings stayed open on the lock screen"; exit 1; }
+grep -q "Closed Quick Settings" "$LOGS/logcat-guard-qs.txt" || { echo "::error::Quick Settings was not detected on the lock screen"; exit 1; }
+if grep -q "tile_label" "$LOGS/guard-1b-after-close.xml"; then echo "::error::Quick Settings stayed open on the lock screen"; exit 1; fi
 
 adb logcat -c
 adb shell input keyevent --longpress KEYCODE_POWER
