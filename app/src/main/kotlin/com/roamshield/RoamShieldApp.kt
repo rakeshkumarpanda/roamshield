@@ -1,12 +1,7 @@
 package com.roamshield
 
 import android.app.Application
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.UserManager
-import androidx.core.content.ContextCompat
 import com.roamshield.data.AppDatabase
 import com.roamshield.data.QuickActions
 import com.roamshield.data.RulesRepository
@@ -21,9 +16,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import com.roamshield.guard.GuardSwitch
 import kotlinx.coroutines.launch
 
 class RoamShieldApp : Application() {
@@ -32,23 +24,6 @@ class RoamShieldApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // The lock screen guard can start this process right after a restart, before the first
-        // unlock. Rules, history and settings are only readable after that unlock, so wait for it.
-        if (getSystemService(UserManager::class.java).isUserUnlocked) {
-            startContainer()
-        } else {
-            val receiver = object : BroadcastReceiver() {
-                override fun onReceive(context: Context, intent: Intent) {
-                    unregisterReceiver(this)
-                    startContainer()
-                }
-            }
-            ContextCompat.registerReceiver(this, receiver, IntentFilter(Intent.ACTION_USER_UNLOCKED), ContextCompat.RECEIVER_NOT_EXPORTED)
-        }
-    }
-
-    private fun startContainer() {
-        if (::container.isInitialized) return
         container = AppContainer(this)
         container.start()
     }
@@ -71,10 +46,6 @@ class AppContainer(private val context: Context, val db: AppDatabase = AppDataba
         appScope.launch {
             settings.current().spamList.let { if (it.lastChecked == 0L || it.entries == 0) SpamListWorker.runSoon(context) }
             db.calls().forgetCallerNames()
-        }
-        appScope.launch {
-            // Mirror the lock screen guard switch where the guard can read it before the first unlock.
-            settings.settings.map { it.lockGuard }.distinctUntilChanged().collect { GuardSwitch.set(context, it) }
         }
         appScope.launch {
             // Load phone metadata and rules early, so the first call is screened fast.

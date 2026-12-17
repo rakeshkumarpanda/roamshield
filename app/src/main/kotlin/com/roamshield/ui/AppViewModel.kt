@@ -64,9 +64,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _spamUpdating = MutableStateFlow(false)
     val spamUpdating: StateFlow<Boolean> = _spamUpdating.asStateFlow()
 
-    private val _guardServiceOn = MutableStateFlow(false)
-    /** Whether the lock screen guard is switched on in the phone's Accessibility settings. */
-    val guardServiceOn: StateFlow<Boolean> = _guardServiceOn.asStateFlow()
+    private val _guard = MutableStateFlow(GuardState.NOT_INSTALLED)
+    /** State of the separate RoamShield Guard app. */
+    val guard: StateFlow<GuardState> = _guard.asStateFlow()
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages
@@ -76,7 +76,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _network.value = container.device.network()
         _roleHeld.value = app.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
         _notificationsAllowed.value = container.notifier.canPost()
-        _guardServiceOn.value = com.roamshield.guard.LockGuardService.isServiceOn(app)
+        _guard.value = GuardState.of(app)
     }
 
     fun homeRegion(s: AppSettings = settings.value): String = container.device.homeRegion(s, network.value)
@@ -180,5 +180,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun say(text: String) {
         _messages.tryEmit(text)
+    }
+}
+
+enum class GuardState {
+    NOT_INSTALLED, OFF, ON;
+
+    companion object {
+        const val PACKAGE = "com.roamshield.guard"
+
+        fun of(context: android.content.Context): GuardState {
+            val installed = context.packageManager.getLaunchIntentForPackage(PACKAGE) != null
+            if (!installed) return NOT_INSTALLED
+            val enabled = android.provider.Settings.Secure.getString(
+                context.contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            ).orEmpty()
+            return if (enabled.split(':').any { it.startsWith("$PACKAGE/") }) ON else OFF
+        }
     }
 }

@@ -21,6 +21,7 @@ instrument() {
 
 adb install -r -g "$APKS/app/build/outputs/apk/debug/app-debug.apk"
 adb install -r "$APKS/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+GUARD_APP=com.roamshield.guard
 
 echo "== Instrumented tests"
 instrument instrumented
@@ -64,14 +65,18 @@ for mode in light dark; do
 done
 adb shell cmd uimode night no
 
-echo "== Lock screen guard: Quick Settings and the power menu close while locked"
-GUARD="$APP/com.roamshield.guard.LockGuardService"
+echo "== RoamShield Guard: Quick Settings and the power menu close while locked"
+open_tab 3; shot "light-5-settings-guard-missing"
+adb install -r "$APKS/guard/build/outputs/apk/debug/guard-debug.apk"
+adb shell am start -W -n "$GUARD_APP/.MainActivity" > /dev/null; shot "guard-0-app-off"
+GUARD="$GUARD_APP/$GUARD_APP.LockGuardService"
 adb shell settings put secure enabled_accessibility_services "$GUARD"
 adb shell settings put secure accessibility_enabled 1
 sleep 3
 adb shell dumpsys accessibility > "$LOGS/accessibility.txt" || true
 grep -qi "lock screen guard\|LockGuardService" "$LOGS/accessibility.txt" || { echo "::error::Lock screen guard service is not bound"; exit 1; }
-open_tab 3; shot "light-5-settings-guard"
+adb shell am start -W -n "$GUARD_APP/.MainActivity" > /dev/null; shot "guard-0-app-on"
+open_tab 3; shot "light-5-settings-guard-on"
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin 1234
 # Make a long press on power open the power menu, as on most phones, not the assistant.
@@ -88,7 +93,7 @@ panel_nodes() {
 # Opens the power menu. Holding the emulator's power button does not open it, so the debug
 # build's test hook opens the same system power menu through accessibility.
 long_power() {
-  adb shell am broadcast -n "$APP/.debug.GuardTestReceiver" > /dev/null
+  adb shell am broadcast -n "$GUARD_APP/.GuardTestReceiver" > /dev/null
 }
 lock_phone() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }
 guard_log() { adb logcat -d -s RoamShieldGuard:* > "$LOGS/logcat-guard-$1.txt" || true; cat "$LOGS/logcat-guard-$1.txt"; }
@@ -159,11 +164,12 @@ adb shell cmd statusbar collapse
 adb shell locksettings clear --old 1234
 adb shell settings delete secure enabled_accessibility_services || true
 echo "Lock screen guard passed"
+adb uninstall "$GUARD_APP" || true
 
 echo "== Release build: install, open, and block a real call using the downloaded spam list"
 adb uninstall com.roamshield.test || true
 adb uninstall "$APP"
-RELEASE_APK=$(ls "$APKS"/RoamShield-*.apk | head -1)
+RELEASE_APK=$(ls "$APKS"/RoamShield-*.apk | grep -v RoamShieldGuard | head -1)
 adb install "$RELEASE_APK"
 adb logcat -c
 adb shell am start -W -n "$APP/.ui.MainActivity" > /dev/null

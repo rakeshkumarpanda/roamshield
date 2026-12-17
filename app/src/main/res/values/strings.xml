@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RoamShield</string>
-    <string name="lock_guard_label">RoamShield lock screen guard</string>
-    <string name="lock_guard_summary">Closes Quick Settings and the power menu on the lock screen.</string>
-    <string name="lock_guard_description">While your phone is locked, RoamShield closes Quick Settings and the power menu as soon as they open, so nobody can turn on airplane mode or switch the phone off without unlocking it. It only reads System UI windows on the lock screen. It does nothing while the phone is unlocked, and it never reads other apps.</string>
 </resources>

@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                             pendingImportReplace = replace
                             importRequest.launch(arrayOf("application/json", "text/plain", "*/*"))
                         },
-                        openAccessibilitySettings = ::openAccessibilitySettings,
+                        openGuardApp = ::openGuardApp,
                     ),
                 )
             }
@@ -81,13 +81,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Opens RoamShield's page in Accessibility settings, or the Accessibility list on older phones. */
-    private fun openAccessibilitySettings() {
-        val me = android.content.ComponentName(this, com.roamshield.guard.LockGuardService::class.java)
-        val details = Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS")
-            .putExtra(Intent.EXTRA_COMPONENT_NAME, me.flattenToString())
-        val fallback = Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-        runCatching { startActivity(details) }.onFailure { runCatching { startActivity(fallback) } }
+    /** Opens the RoamShield Guard app, if it is installed. */
+    private fun openGuardApp() {
+        packageManager.getLaunchIntentForPackage(GuardState.PACKAGE)?.let { startActivity(it) }
     }
 
     private fun requestNotifications() {
@@ -110,5 +106,5 @@ class RootActions(
     val requestNotifications: () -> Unit,
     val exportRules: () -> Unit,
     val importRules: (replace: Boolean) -> Unit,
-    val openAccessibilitySettings: () -> Unit,
+    val openGuardApp: () -> Unit,
 )

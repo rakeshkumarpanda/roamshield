@@ -52,7 +52,7 @@ fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = 
     val settings by vm.settings.collectAsStateWithLifecycle()
     val spamSize by vm.spamListSize.collectAsStateWithLifecycle()
     val spamUpdating by vm.spamUpdating.collectAsStateWithLifecycle()
-    val guardServiceOn by vm.guardServiceOn.collectAsStateWithLifecycle()
+    val guard by vm.guard.collectAsStateWithLifecycle()
     val e = settings.engine
     var askImport by remember { mutableStateOf(false) }
 
@@ -61,37 +61,21 @@ fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = 
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionCard("Lock screen guard", icon = Icons.Filled.Lock) {
-            SwitchRow(
-                "Guard the lock screen", settings.lockGuard,
-                { on ->
-                    vm.updateSettings { it.copy(lockGuard = on) }
-                    if (on && !guardServiceOn) actions.openAccessibilitySettings()
-                },
-                supporting = "While the phone is locked, Quick Settings and the power menu close as soon as they open.",
+            val (status, color) = when (guard) {
+                GuardState.ON -> "On" to MaterialTheme.colorScheme.primary
+                GuardState.OFF -> "Installed but switched off" to MaterialTheme.colorScheme.error
+                GuardState.NOT_INSTALLED -> "Not installed" to MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Text(status, style = MaterialTheme.typography.titleSmall, color = color)
+            Text(
+                "RoamShield Guard closes Quick Settings and the power menu while the phone is locked. " +
+                    "It is a separate app because Play Protect blocks installing apps that use accessibility from a file. " +
+                    "Install RoamShield-Guard APK from a computer with adb, as the install guide shows.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (settings.lockGuard) {
-                val status = if (guardServiceOn) "Active" else "Needs one more step"
-                Text(
-                    status,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (guardServiceOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                )
-                if (!guardServiceOn) {
-                    Text(
-                        "Open Accessibility settings, tap RoamShield lock screen guard and turn it on. " +
-                            "If Android says the setting is restricted, open App info for RoamShield, tap the three-dot menu, " +
-                            "choose Allow restricted settings, then try again.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    FilledTonalButton(onClick = actions.openAccessibilitySettings) { Text("Open Accessibility settings") }
-                }
-                Text(
-                    "A forced restart with the hardware buttons and safe mode can't be blocked by any app. " +
-                        "The guard keeps working after a restart, before the phone is first unlocked.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (guard != GuardState.NOT_INSTALLED) {
+                FilledTonalButton(onClick = actions.openGuardApp) { Text("Open RoamShield Guard") }
             }
         }
 

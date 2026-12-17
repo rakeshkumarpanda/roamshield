@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -14,12 +13,13 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
 /**
- * Lock screen guard. While the phone is locked and the switch in Settings is on, it closes
+ * Lock screen guard. While the phone is locked and this service is on, it closes
  * Quick Settings and the power menu as soon as either opens, so a thief can't turn on
  * airplane mode or switch the phone off without unlocking it first.
  *
  * Android gives apps no way to disable these panels, so this watches System UI windows
  * through accessibility and closes them. It does nothing while the phone is unlocked.
+ * Switching the service on or off in Accessibility settings is the on and off switch.
  */
 class LockGuardService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
@@ -30,19 +30,11 @@ class LockGuardService : AccessibilityService() {
     private var lastAction = 0L
     private val recheck = Runnable { check() }
 
-    private var switchListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
-
     override fun onServiceConnected() {
         instance = this
         keyguard = getSystemService(KeyguardManager::class.java)
-        // Read from device-protected storage, so this also works after a restart before the first unlock.
-        enabled = GuardSwitch.isOn(this)
-        Log.i(TAG, "Lock screen guard connected, switch ${if (enabled) "on" else "off"}")
-        switchListener?.let { GuardSwitch.stopListening(this, it) }
-        switchListener = GuardSwitch.listen(this) {
-            enabled = it
-            Log.i(TAG, if (it) "Lock screen guard on" else "Lock screen guard off")
-        }
+        enabled = true
+        Log.i(TAG, "Lock screen guard connected, switch on")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -116,7 +108,6 @@ class LockGuardService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        switchListener?.let { GuardSwitch.stopListening(this, it) }
         if (instance === this) instance = null
         super.onDestroy()
     }

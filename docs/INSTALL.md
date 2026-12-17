@@ -8,7 +8,7 @@ Download `RoamShield-<version>.apk` from the latest GitHub Release, or use the A
 
 ## 2. Install it
 
-Choose one way. In India (and other regions with Play Protect's enhanced fraud protection), use B: from version 0.3 the app has an accessibility service for the lock screen guard, and Play Protect blocks such apps when they are installed from a browser, Files or a chat app, with no "Install anyway" button. Installs over USB with adb are not blocked.
+Choose one way. RoamShield itself installs either way. The optional RoamShield Guard app (section 6) must be installed with B in India and other regions with Play Protect's enhanced fraud protection, because Play Protect blocks apps with an accessibility service when they come from a browser, Files or a chat app, with no "Install anyway" button.
 
 ### A. Straight on the phone
 
@@ -50,14 +50,17 @@ Google is rolling out developer verification for apps installed outside the Play
 3. Add allow rules for numbers that must reach you, such as your bank, airline or hotel.
 4. Ask your operator to turn off call forwarding and voicemail diversion while roaming. A rejected call can still be diverted to voicemail, and some roaming packs charge for that.
 
-## 6. Lock screen guard (optional)
+## 6. RoamShield Guard (optional)
 
-1. In RoamShield, open Settings and turn on Guard the lock screen.
-2. Android opens Accessibility settings. Tap RoamShield lock screen guard and turn it on.
-3. If Android says the setting is restricted (apps installed from a file), open Settings, Apps, RoamShield, tap the three-dot menu, choose Allow restricted settings, and repeat step 2.
+A separate app that closes Quick Settings and the power menu while the phone is locked.
+
+1. Install `RoamShieldGuard-<version>.apk` with adb (section 2 B): `adb install -r RoamShieldGuard-<version>.apk`
+2. Open RoamShield Guard and tap Turn on. Android opens Accessibility settings. Switch on RoamShield Guard.
+3. If Android says the setting is restricted, tap Open App info in RoamShield Guard, then the three-dot menu, choose Allow restricted settings, and repeat step 2.
 4. Lock the phone and pull down from the top. Quick Settings should close at once. Holding the power button on the lock screen should close the power menu too.
+5. RoamShield's Settings tab shows whether the guard is installed and on.
 
-Limits: a forced restart with the hardware buttons and safe mode can't be blocked by any app. The guard keeps working after a restart, before the phone is first unlocked. Your Pixel's own Theft protection settings (Theft Detection Lock, Offline Device Lock, Identity Check) and Lock Quick Settings connectivity under Display and touch, Lock screen, add to it.
+Limits: a forced restart with the hardware buttons and safe mode can't be blocked by any app. The guard keeps working after a normal restart, before the phone is first unlocked. Your Pixel's own Theft protection settings (Theft Detection Lock, Offline Device Lock, Identity Check) and Lock Quick Settings connectivity under Display and touch, Lock screen, add to it.
 
 ## Updating
 

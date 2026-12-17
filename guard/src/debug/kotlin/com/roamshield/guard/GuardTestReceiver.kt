@@ -1,11 +1,10 @@
-package com.roamshield.debug
+package com.roamshield.guard
 
 import android.accessibilityservice.AccessibilityService
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.roamshield.guard.LockGuardService
 
 /**
  * Debug builds only. Lets CI open the real power menu on the emulator, whose power button

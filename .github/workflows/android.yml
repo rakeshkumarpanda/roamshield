@@ -49,17 +49,21 @@ jobs:
           RS_KEY_ALIAS: ${{ secrets.RS_KEY_ALIAS }}
           RS_KEY_PASSWORD: ${{ secrets.RS_KEY_PASSWORD }}
           RS_VERSION_CODE: ${{ github.run_number }}
-        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest --console=plain
+        run: ./gradlew :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest :guard:assembleDebug :guard:assembleRelease --console=plain
 
-      - name: Rename release APK
-        run: cp app/build/outputs/apk/release/app-release.apk "RoamShield-${GITHUB_REF_NAME//\//-}.apk"
+      - name: Rename release APKs
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "RoamShield-${GITHUB_REF_NAME//\//-}.apk"
+          cp guard/build/outputs/apk/release/guard-release.apk "RoamShieldGuard-${GITHUB_REF_NAME//\//-}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: apks
           path: |
             RoamShield-*.apk
+            RoamShieldGuard-*.apk
             app/build/outputs/apk/debug/app-debug.apk
+            guard/build/outputs/apk/debug/guard-debug.apk
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
       - uses: actions/upload-artifact@v4
@@ -125,6 +129,7 @@ jobs:
         with:
           files: |
             apks/RoamShield-*.apk
+            apks/RoamShieldGuard-*.apk
             device-logs/screens/*.png
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('build-{0}', github.run_number) }}
           name: ${{ startsWith(github.ref, 'refs/tags/v') && format('RoamShield {0}', github.ref_name) || format('RoamShield build {0}', github.run_number) }}
