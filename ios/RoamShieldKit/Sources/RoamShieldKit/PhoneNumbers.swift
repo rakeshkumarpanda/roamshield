@@ -80,10 +80,10 @@ public enum PhoneNumbers {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         var plus = false
         var digits = ""
-        for (index, ch) in text.enumerated() {
+        for ch in text {
             if ch.isASCIIDigit {
                 digits.append(ch)
-            } else if ch == "+" && index == 0 {
+            } else if ch == "+" && digits.isEmpty && !plus {
                 plus = true
             } else if !allowedPunctuation.contains(ch) {
                 return nil
