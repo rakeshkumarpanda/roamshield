@@ -33,6 +33,9 @@ data class EngineSettings(
     /** Score at or above this lets the call ring with a warning label. */
     val warnThreshold: Double = 0.60,
     val aiBlockAction: BlockAction = BlockAction.SILENCE,
+    /** Block numbers that appear in the downloaded spam list. */
+    val communityEnabled: Boolean = true,
+    val communityAction: BlockAction = BlockAction.REJECT,
 )
 
 /** History the app has collected about this caller and its series. All counts are local to the phone. */

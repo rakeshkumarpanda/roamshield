@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.roamshield.engine.BlockAction
@@ -17,6 +19,16 @@ import kotlinx.coroutines.flow.map
 /** How the app decides whether the phone is roaming. */
 enum class RoamingMode { AUTO, ALWAYS_ON, OFF }
 
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** State of the downloaded spam list. */
+data class SpamListState(
+    val lastChecked: Long = 0,
+    val lastUpdated: String = "",
+    val entries: Int = 0,
+    val lastError: String = "",
+)
+
 data class AppSettings(
     val engine: EngineSettings = EngineSettings(),
     val roamingMode: RoamingMode = RoamingMode.AUTO,
@@ -26,7 +38,16 @@ data class AppSettings(
     val notifyWarned: Boolean = true,
     val notifyAllowedUnknown: Boolean = false,
     val historyDays: Int = 90,
-)
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicColor: Boolean = true,
+    val spamListUrl: String = DEFAULT_SPAM_LIST_URL,
+    val spamList: SpamListState = SpamListState(),
+) {
+    companion object {
+        const val DEFAULT_SPAM_LIST_URL =
+            "https://raw.githubusercontent.com/rakeshkumarpanda/roamshield/main/spam-list/v1/list.json"
+    }
+}
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -46,6 +67,15 @@ class SettingsRepository(private val context: Context) {
         val notifyWarned = booleanPreferencesKey("notify_warned")
         val notifyAllowed = booleanPreferencesKey("notify_allowed_unknown")
         val onboardingDone = booleanPreferencesKey("onboarding_done")
+        val communityEnabled = booleanPreferencesKey("community_enabled")
+        val communityAction = stringPreferencesKey("community_action")
+        val themeMode = stringPreferencesKey("theme_mode")
+        val dynamicColor = booleanPreferencesKey("dynamic_color")
+        val spamListUrl = stringPreferencesKey("spam_list_url")
+        val spamChecked = longPreferencesKey("spam_list_checked")
+        val spamUpdated = stringPreferencesKey("spam_list_updated")
+        val spamEntries = intPreferencesKey("spam_list_entries")
+        val spamError = stringPreferencesKey("spam_list_error")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { it.toSettings() }
@@ -74,6 +104,15 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.notifyBlocked] = next.notifyBlocked
             prefs[Keys.notifyWarned] = next.notifyWarned
             prefs[Keys.notifyAllowed] = next.notifyAllowedUnknown
+            prefs[Keys.communityEnabled] = e.communityEnabled
+            prefs[Keys.communityAction] = e.communityAction.name
+            prefs[Keys.themeMode] = next.themeMode.name
+            prefs[Keys.dynamicColor] = next.dynamicColor
+            prefs[Keys.spamListUrl] = next.spamListUrl
+            prefs[Keys.spamChecked] = next.spamList.lastChecked
+            prefs[Keys.spamUpdated] = next.spamList.lastUpdated
+            prefs[Keys.spamEntries] = next.spamList.entries
+            prefs[Keys.spamError] = next.spamList.lastError
         }
     }
 
@@ -89,12 +128,23 @@ class SettingsRepository(private val context: Context) {
                 blockThreshold = this[Keys.blockThreshold] ?: de.blockThreshold,
                 warnThreshold = this[Keys.warnThreshold] ?: de.warnThreshold,
                 aiBlockAction = enumOr(this[Keys.aiBlockAction], de.aiBlockAction),
+                communityEnabled = this[Keys.communityEnabled] ?: de.communityEnabled,
+                communityAction = enumOr(this[Keys.communityAction], de.communityAction),
             ),
             roamingMode = this[Keys.roamingMode]?.let { v -> RoamingMode.entries.firstOrNull { it.name == v } } ?: d.roamingMode,
             homeRegionOverride = this[Keys.homeRegion] ?: d.homeRegionOverride,
             notifyBlocked = this[Keys.notifyBlocked] ?: d.notifyBlocked,
             notifyWarned = this[Keys.notifyWarned] ?: d.notifyWarned,
             notifyAllowedUnknown = this[Keys.notifyAllowed] ?: d.notifyAllowedUnknown,
+            themeMode = this[Keys.themeMode]?.let { v -> ThemeMode.entries.firstOrNull { it.name == v } } ?: d.themeMode,
+            dynamicColor = this[Keys.dynamicColor] ?: d.dynamicColor,
+            spamListUrl = this[Keys.spamListUrl]?.ifBlank { null } ?: d.spamListUrl,
+            spamList = SpamListState(
+                lastChecked = this[Keys.spamChecked] ?: 0,
+                lastUpdated = this[Keys.spamUpdated] ?: "",
+                entries = this[Keys.spamEntries] ?: 0,
+                lastError = this[Keys.spamError] ?: "",
+            ),
         )
     }
 

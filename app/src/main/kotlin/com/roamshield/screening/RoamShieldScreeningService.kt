@@ -32,11 +32,14 @@ class RoamShieldScreeningService : CallScreeningService() {
         val app = application as RoamShieldApp
         val raw = details.handle?.schemeSpecificPart
         val verification = verificationOf(details)
+        // The name the network sends (CNAP in India), when it is allowed to be shown.
+        val callerName = details.callerDisplayName
+            ?.takeIf { details.callerDisplayNamePresentation == android.telecom.TelecomManager.PRESENTATION_ALLOWED }
         val responded = AtomicBoolean(false)
 
         scope.launch {
             val result = withTimeoutOrNull(DECISION_TIMEOUT_MS) {
-                app.container.screener.decide(raw, verification)
+                app.container.screener.decide(raw, verification, callerName = callerName)
             }
             val response = if (result == null) {
                 Log.w(TAG, "Decision timed out, letting the call ring")

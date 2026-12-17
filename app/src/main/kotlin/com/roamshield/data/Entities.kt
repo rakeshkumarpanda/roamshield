@@ -69,6 +69,18 @@ data class ScreenedCallEntity(
     /** AI reasons joined with new lines. */
     val aiReasons: String,
     val roaming: Boolean,
+    /** Name the network showed for the caller (CNAP), when it sent one. */
+    val callerName: String? = null,
+)
+
+/** One entry of the downloaded spam list. */
+@Entity(tableName = "community_entries")
+data class CommunityEntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val type: String,
+    val value: String,
+    val category: String,
+    val label: String,
 )
 
 @Entity(

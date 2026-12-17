@@ -11,7 +11,10 @@ import com.roamshield.data.ScreenedCallEntity
 import com.roamshield.engine.PhoneNormalizer
 import com.roamshield.engine.Rule
 import com.roamshield.engine.Verification
+import com.roamshield.data.SpamListRepository
+import com.roamshield.data.SpamListWorker
 import com.roamshield.screening.CallScreener
+import com.roamshield.screening.LookupResult
 import com.roamshield.screening.NetworkInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -55,6 +58,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _testResult = MutableStateFlow<CallScreener.Result?>(null)
     val testResult: StateFlow<CallScreener.Result?> = _testResult.asStateFlow()
+
+    val spamListSize: StateFlow<Int> =
+        container.db.community().observeCount().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    private val _spamUpdating = MutableStateFlow(false)
+    val spamUpdating: StateFlow<Boolean> = _spamUpdating.asStateFlow()
+
+    private val _lookup = MutableStateFlow<LookupState>(LookupState.Idle)
+    val lookup: StateFlow<LookupState> = _lookup.asStateFlow()
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages
@@ -107,6 +119,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         say(if (spam) "Marked as spam. Future calls from this series score higher." else "Marked as not spam")
     }
 
+    fun markNumber(e164: String, spam: Boolean) = viewModelScope.launch {
+        container.actions.feedback(null, e164, spam)
+        say(if (spam) "Marked $e164 as spam" else "Marked $e164 as not spam")
+    }
+
     fun clearHistory() = viewModelScope.launch {
         container.db.calls().clear(); say("History cleared")
     }
@@ -117,6 +134,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearTest() {
         _testResult.value = null
+    }
+
+    fun lookup(raw: String) = viewModelScope.launch {
+        if (raw.isBlank()) return@launch
+        _lookup.value = LookupState.Loading
+        val result = container.lookup.lookup(raw)
+        _lookup.value = if (result == null) LookupState.NotANumber else LookupState.Found(result)
+    }
+
+    fun clearLookup() {
+        _lookup.value = LookupState.Idle
+    }
+
+    fun updateSpamList() = viewModelScope.launch {
+        if (_spamUpdating.value) return@launch
+        _spamUpdating.value = true
+        val r = container.spamList.update()
+        _spamUpdating.value = false
+        say(
+            when (r) {
+                is SpamListRepository.Result.Updated -> "Spam list updated: ${r.entries} entries"
+                is SpamListRepository.Result.Failed -> "Could not update the spam list. It will retry when you are online."
+            },
+        )
+        if (r is SpamListRepository.Result.Failed) SpamListWorker.runSoon(getApplication<Application>())
     }
 
     /** Prefixes offered by "block this series": country code plus 2 to 7 national digits. */
@@ -149,4 +191,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun say(text: String) {
         _messages.tryEmit(text)
     }
+}
+
+sealed interface LookupState {
+    data object Idle : LookupState
+    data object Loading : LookupState
+    data object NotANumber : LookupState
+    data class Found(val result: LookupResult) : LookupState
 }

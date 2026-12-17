@@ -5,6 +5,7 @@ import com.roamshield.data.AppSettings
 import com.roamshield.data.RulesRepository
 import com.roamshield.data.ScreenedCallEntity
 import com.roamshield.data.SettingsRepository
+import com.roamshield.data.SpamListRepository
 import com.roamshield.engine.CallContext
 import com.roamshield.engine.CallerStats
 import com.roamshield.engine.Decision
@@ -25,16 +26,25 @@ class CallScreener(
     private val rules: RulesRepository,
     private val settingsRepo: SettingsRepository,
     private val device: DeviceState,
+    private val spamList: SpamListRepository,
     private val engine: DecisionEngine = DecisionEngine(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    data class Result(val decision: Decision, val ctx: CallContext, val settings: AppSettings, val elapsedMs: Long)
+    data class Result(
+        val decision: Decision,
+        val ctx: CallContext,
+        val settings: AppSettings,
+        val elapsedMs: Long,
+        /** Name the network showed for the caller (CNAP), if any. */
+        val callerName: String? = null,
+    )
 
     suspend fun decide(
         rawNumber: String?,
         verification: Verification,
         roamingOverride: Boolean? = null,
         settingsOverride: AppSettings? = null,
+        callerName: String? = null,
     ): Result {
         val started = System.nanoTime()
         val settings = settingsOverride ?: settingsRepo.current()
@@ -52,11 +62,12 @@ class CallScreener(
         val ruleSet = rules.ruleSet(region)
         val number = PhoneNormalizer.normalize(rawNumber, region)
         val stats = if (number != null && settings.engine.aiEnabled) stats(number, now) else CallerStats.EMPTY
-        val decision = engine.decide(rawNumber, ctx, ruleSet, settings.engine, stats)
-        return Result(decision, ctx, settings, (System.nanoTime() - started) / 1_000_000)
+        val community = if (settings.engine.communityEnabled) spamList.list() else com.roamshield.engine.CommunityList.EMPTY
+        val decision = engine.decide(rawNumber, ctx, ruleSet, settings.engine, stats, community)
+        return Result(decision, ctx, settings, (System.nanoTime() - started) / 1_000_000, callerName?.trim()?.ifEmpty { null })
     }
 
-    private suspend fun stats(number: NormalizedNumber, now: Long): CallerStats {
+    suspend fun stats(number: NormalizedNumber, now: Long): CallerStats {
         val calls = db.calls()
         val fb = db.feedback()
         val series = PhoneNormalizer.seriesOf(number)
@@ -86,6 +97,7 @@ class CallScreener(
             aiScore = d.score?.value,
             aiReasons = d.score?.reasons?.joinToString("\n").orEmpty(),
             roaming = result.ctx.isRoaming,
+            callerName = result.callerName,
         )
         val id = db.calls().insert(entity)
         db.calls().deleteOlderThan(clock() - DAY * result.settings.historyDays)

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RoamShield</string>
+    <string name="lookup_action">Look up in RoamShield</string>
 </resources>

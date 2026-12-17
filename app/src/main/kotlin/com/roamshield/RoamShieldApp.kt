@@ -6,6 +6,8 @@ import com.roamshield.data.AppDatabase
 import com.roamshield.data.QuickActions
 import com.roamshield.data.RulesRepository
 import com.roamshield.data.SettingsRepository
+import com.roamshield.data.SpamListRepository
+import com.roamshield.data.SpamListWorker
 import com.roamshield.engine.PhoneNormalizer
 import com.roamshield.notify.Notifier
 import com.roamshield.screening.CallScreener
@@ -28,17 +30,23 @@ class RoamShieldApp : Application() {
 }
 
 /** Hand-made dependency container. Small app, no DI framework. */
-class AppContainer(context: Context, val db: AppDatabase = AppDatabase.create(context)) {
+class AppContainer(private val context: Context, val db: AppDatabase = AppDatabase.create(context)) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val settings = SettingsRepository(context)
     val device = DeviceState(context)
     val rules = RulesRepository(db.rules())
-    val screener = CallScreener(db, rules, settings, device)
+    val spamList = SpamListRepository(db.community(), settings)
+    val screener = CallScreener(db, rules, settings, device, spamList)
+    val lookup = com.roamshield.screening.LookupService(db, screener, settings, device, spamList)
     val notifier = Notifier(context)
     val actions = QuickActions(rules, db)
 
     fun start() {
         notifier.createChannels()
+        SpamListWorker.schedule(context)
+        appScope.launch {
+            if (settings.current().spamList.lastChecked == 0L) SpamListWorker.runSoon(context)
+        }
         appScope.launch {
             // Load phone metadata and rules early, so the first call is screened fast.
             val s = settings.current()
@@ -52,7 +60,7 @@ class AppContainer(context: Context, val db: AppDatabase = AppDatabase.create(co
     fun afterScreening(result: CallScreener.Result) {
         appScope.launch {
             val id = screener.record(result)
-            notifier.onScreened(id, result.decision, result.settings)
+            notifier.onScreened(id, result.decision, result.settings, result.callerName)
         }
     }
 }

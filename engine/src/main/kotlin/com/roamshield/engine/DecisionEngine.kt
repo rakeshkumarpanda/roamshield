@@ -19,7 +19,7 @@ enum class Verdict {
 
 /** Which step of the decision order produced the result. */
 enum class DecisionSource {
-    ALLOW_RULE, HIDDEN_NUMBER, EXACT_RULE, SERIES_RULE, COUNTRY_RULE, STRICT_ROAMING, AI_SCORE, DEFAULT
+    ALLOW_RULE, HIDDEN_NUMBER, EXACT_RULE, SERIES_RULE, COUNTRY_RULE, STRICT_ROAMING, COMMUNITY_LIST, AI_SCORE, DEFAULT
 }
 
 data class Decision(
@@ -45,7 +45,7 @@ data class Decision(
  * Decides what to do with an incoming call from a number that is not a contact.
  * Order, first match wins (plan section 8):
  *  1. allow rules, 2. exact block rules, 3. prefix and pattern rules (most specific first),
- *  4. country rules, 5. strict roaming, 6. community list (version 3, not built yet),
+ *  4. country rules, 5. strict roaming, 6. downloaded spam list,
  *  7. AI score, 8. default allow.
  * Runs fully on the device. It never touches the network.
  */
@@ -58,6 +58,7 @@ class DecisionEngine(
         rules: RuleSet,
         settings: EngineSettings,
         stats: CallerStats = CallerStats.EMPTY,
+        community: CommunityList = CommunityList.EMPTY,
     ): Decision {
         val number = PhoneNormalizer.normalize(rawNumber, ctx.homeRegion)
             ?: return hiddenNumber(ctx, settings)
@@ -74,6 +75,12 @@ class DecisionEngine(
                 settings.strictRoamingAction.toVerdict(), DecisionSource.STRICT_ROAMING,
                 "strict roaming mode", number,
             )
+        }
+
+        if (settings.communityEnabled) {
+            community.match(number)?.let { m ->
+                return Decision(settings.communityAction.toVerdict(), DecisionSource.COMMUNITY_LIST, m.reason, number)
+            }
         }
 
         if (settings.aiEnabled) {

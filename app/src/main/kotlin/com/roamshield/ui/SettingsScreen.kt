@@ -1,15 +1,29 @@
 package com.roamshield.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -17,13 +31,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.roamshield.BuildConfig
+import com.roamshield.data.ThemeMode
 import com.roamshield.engine.BlockAction
 import com.roamshield.engine.PhoneNormalizer
 import kotlin.math.roundToInt
@@ -31,80 +48,108 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = Modifier) {
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val spamSize by vm.spamListSize.collectAsStateWithLifecycle()
+    val spamUpdating by vm.spamUpdating.collectAsStateWithLifecycle()
     val e = settings.engine
     var askImport by remember { mutableStateOf(false) }
 
     Column(
-        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionCard("Spam score") {
-            LabeledSwitch(
+        SectionCard("Appearance", icon = Icons.Filled.Palette) {
+            Segmented(ThemeMode.entries, settings.themeMode, {
+                when (it) {
+                    ThemeMode.SYSTEM -> "System"
+                    ThemeMode.LIGHT -> "Light"
+                    ThemeMode.DARK -> "Dark"
+                }
+            }, { m -> vm.updateSettings { it.copy(themeMode = m) } })
+            SwitchRow(
+                "Match wallpaper colours", settings.dynamicColor,
+                { on -> vm.updateSettings { it.copy(dynamicColor = on) } },
+                supporting = "Off uses RoamShield's teal colours.",
+            )
+        }
+
+        SectionCard("Spam list", icon = Icons.Filled.CloudDownload) {
+            SwitchRow(
+                "Block numbers on the spam list", e.communityEnabled,
+                { on -> vm.updateSettings { it.copy(engine = it.engine.copy(communityEnabled = on)) } },
+                supporting = "$spamSize entries  ·  checked ${ago(settings.spamList.lastChecked)}",
+            )
+            if (e.communityEnabled) {
+                Text("Blocked calls show in your call log as blocked.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Segmented(BlockAction.entries, e.communityAction, ::blockActionLabel, { a ->
+                    vm.updateSettings { it.copy(engine = it.engine.copy(communityAction = a)) }
+                })
+            }
+            if (settings.spamList.lastError.isNotBlank()) {
+                Text("Last update failed: ${settings.spamList.lastError}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
+            TextButton(onClick = { vm.updateSpamList() }, enabled = !spamUpdating) { Text(if (spamUpdating) "Updating…" else "Update now") }
+        }
+
+        SectionCard("Spam score", icon = Icons.Filled.Insights) {
+            SwitchRow(
                 "Score unknown numbers", e.aiEnabled,
                 { on -> vm.updateSettings { it.copy(engine = it.engine.copy(aiEnabled = on)) } },
-                help = "Runs on this phone. Uses the number's series, how often that series called, the network's caller ID check and your Spam or Not spam marks.",
+                supporting = "Runs on this phone. Uses the number's series, how often it called, the network's caller ID check and your Spam marks.",
             )
             if (e.aiEnabled) {
-                Text("Block at ${(e.blockThreshold * 100).roundToInt()}% or more")
-                Slider(
-                    value = e.blockThreshold.toFloat(),
-                    onValueChange = { v -> vm.updateSettings { s -> s.copy(engine = s.engine.copy(blockThreshold = round2(v), warnThreshold = minOf(s.engine.warnThreshold, round2(v)))) } },
-                    valueRange = 0.5f..0.99f,
-                )
-                Text("Warn at ${(e.warnThreshold * 100).roundToInt()}% or more")
-                Slider(
-                    value = e.warnThreshold.toFloat(),
-                    onValueChange = { v -> vm.updateSettings { s -> s.copy(engine = s.engine.copy(warnThreshold = minOf(round2(v), s.engine.blockThreshold))) } },
-                    valueRange = 0.3f..0.95f,
-                )
-                Text("When the score blocks a call", style = MaterialTheme.typography.labelLarge)
-                ChoiceChips(BlockAction.entries, e.aiBlockAction, ::blockActionLabel) { a ->
-                    vm.updateSettings { it.copy(engine = it.engine.copy(aiBlockAction = a)) }
+                ThresholdSlider("Block at", e.blockThreshold, 0.5f..0.99f) { v ->
+                    vm.updateSettings { s -> s.copy(engine = s.engine.copy(blockThreshold = v, warnThreshold = minOf(s.engine.warnThreshold, v))) }
                 }
+                ThresholdSlider("Warn at", e.warnThreshold, 0.3f..0.95f) { v ->
+                    vm.updateSettings { s -> s.copy(engine = s.engine.copy(warnThreshold = minOf(v, s.engine.blockThreshold))) }
+                }
+                Text("When the score blocks a call", style = MaterialTheme.typography.labelLarge)
+                Segmented(BlockAction.entries, e.aiBlockAction, ::blockActionLabel, { a ->
+                    vm.updateSettings { it.copy(engine = it.engine.copy(aiBlockAction = a)) }
+                })
             }
         }
 
-        SectionCard("Roaming") {
+        SectionCard("Roaming", icon = Icons.Filled.Public) {
             Text("When strict roaming blocks a call", style = MaterialTheme.typography.labelLarge)
-            ChoiceChips(BlockAction.entries, e.strictRoamingAction, ::blockActionLabel) { a ->
+            Segmented(BlockAction.entries, e.strictRoamingAction, ::blockActionLabel, { a ->
                 vm.updateSettings { it.copy(engine = it.engine.copy(strictRoamingAction = a)) }
-            }
-            LabeledSwitch(
+            })
+            SwitchRow(
                 "Block hidden numbers", e.blockHiddenNumbers,
                 { on -> vm.updateSettings { it.copy(engine = it.engine.copy(blockHiddenNumbers = on)) } },
-                help = "Calls that show no number. Strict roaming always blocks these.",
+                supporting = "Calls that show no number. Strict roaming always blocks these.",
             )
             HomeRegionField(settings.homeRegionOverride, vm.homeRegion(settings)) { region ->
                 vm.updateSettings { it.copy(homeRegionOverride = region) }
             }
         }
 
-        SectionCard("Notifications") {
-            LabeledSwitch("Blocked and silenced calls", settings.notifyBlocked, { on -> vm.updateSettings { it.copy(notifyBlocked = on) } })
-            LabeledSwitch("Possible spam warnings", settings.notifyWarned, { on -> vm.updateSettings { it.copy(notifyWarned = on) } })
-            LabeledSwitch(
+        SectionCard("Notifications", icon = Icons.Filled.Notifications) {
+            SwitchRow("Blocked and silenced calls", settings.notifyBlocked, { on -> vm.updateSettings { it.copy(notifyBlocked = on) } })
+            SwitchRow("Possible spam warnings", settings.notifyWarned, { on -> vm.updateSettings { it.copy(notifyWarned = on) } })
+            SwitchRow(
                 "Label other unknown callers", settings.notifyAllowedUnknown,
                 { on -> vm.updateSettings { it.copy(notifyAllowedUnknown = on) } },
-                help = "Shows the number's series while it rings.",
+                supporting = "Shows the number's series while it rings.",
             )
         }
 
-        SectionCard("Backup") {
-            Text("Save your rules to a JSON file, or load them back.", style = MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = actions.exportRules) { Text("Export rules") }
-                OutlinedButton(onClick = { askImport = true }) { Text("Import rules") }
-            }
+        SectionCard("Backup", icon = Icons.Filled.SaveAlt) {
+            ClickRow(Icons.Filled.FileUpload, "Export rules", "Save all rules to a JSON file", actions.exportRules)
+            ClickRow(Icons.Filled.FileDownload, "Import rules", "Load rules from a JSON file") { askImport = true }
         }
 
-        SectionCard("About") {
-            Text("RoamShield ${BuildConfig.VERSION_NAME}")
+        SectionCard("About", icon = Icons.Filled.Info) {
+            Text("RoamShield ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Every call decision is made on this phone with no network. RoamShield does not read your contacts, " +
-                    "call log or messages, and sends nothing to any server.",
+                "Every call decision is made on this phone with no network. RoamShield never reads your contacts, " +
+                    "call log or messages. It only goes online to download the spam list.",
                 style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Spacer(Modifier.height(8.dp))
     }
 
     if (askImport) {
@@ -118,6 +163,31 @@ fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = 
     }
 }
 
+/** Slider that only saves when the finger lifts, so it moves smoothly. */
+@Composable
+private fun ThresholdSlider(label: String, value: Double, range: ClosedFloatingPointRange<Float>, onCommit: (Double) -> Unit) {
+    var local by remember { mutableFloatStateOf(value.toFloat()) }
+    LaunchedEffect(value) { local = value.toFloat() }
+    Text("$label ${(local * 100).roundToInt()}% or more", style = MaterialTheme.typography.bodyMedium)
+    Slider(
+        value = local,
+        onValueChange = { local = it },
+        onValueChangeFinished = { onCommit((local * 100).roundToInt() / 100.0) },
+        valueRange = range,
+    )
+}
+
+@Composable
+private fun ClickRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, supporting: String, onClick: () -> Unit) {
+    ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = { Icon(icon, contentDescription = null) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(supporting) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
+}
+
 @Composable
 private fun HomeRegionField(override: String, effective: String, onChange: (String) -> Unit) {
     var text by remember { mutableStateOf(override) }
@@ -129,10 +199,10 @@ private fun HomeRegionField(override: String, effective: String, onChange: (Stri
             text = v.uppercase().take(2)
             if (text.isBlank() || (text.length == 2 && PhoneNormalizer.countryCodeFor(text) != 0)) onChange(text)
         },
-        label = { Text("Home country (2 letters)") },
+        label = { Text("Home country") },
         placeholder = { Text("From SIM: $effective") },
         supportingText = {
-            Text(if (valid) "Numbers without + are read as numbers from $effective (+${PhoneNormalizer.countryCodeFor(effective)})." else "Use a 2 letter code such as IN.")
+            Text(if (valid) "Numbers without + are read as $effective numbers (+${PhoneNormalizer.countryCodeFor(effective)})." else "Use a 2 letter code such as IN.")
         },
         isError = !valid,
         singleLine = true,
@@ -141,5 +211,3 @@ private fun HomeRegionField(override: String, effective: String, onChange: (Stri
 }
 
 private fun blockActionLabel(a: BlockAction) = if (a == BlockAction.REJECT) "Reject" else "Silence"
-
-private fun round2(v: Float): Double = (v * 100).roundToInt() / 100.0

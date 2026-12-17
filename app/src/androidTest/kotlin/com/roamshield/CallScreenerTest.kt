@@ -9,6 +9,8 @@ import com.roamshield.data.QuickActions
 import com.roamshield.data.RoamingMode
 import com.roamshield.data.RulesRepository
 import com.roamshield.data.SettingsRepository
+import com.roamshield.data.SpamListRepository
+import com.roamshield.screening.LookupService
 import com.roamshield.engine.ActiveIn
 import com.roamshield.engine.DecisionSource
 import com.roamshield.engine.EngineSettings
@@ -34,6 +36,10 @@ class CallScreenerTest {
     private lateinit var rules: RulesRepository
     private lateinit var screener: CallScreener
     private lateinit var actions: QuickActions
+    private lateinit var spamList: SpamListRepository
+    private lateinit var lookup: LookupService
+    private var feed = """{"format":"roamshield-spam-list","version":1,"updatedAt":"2026-12-17T00:00:00Z",
+        "entries":[{"type":"EXACT","value":"+919876500000","category":"SCAM","label":"Fake KYC call"}]}"""
 
     private val home = AppSettings(engine = EngineSettings(aiEnabled = false), homeRegionOverride = "IN", roamingMode = RoamingMode.OFF)
     private val roaming = home.copy(roamingMode = RoamingMode.ALWAYS_ON)
@@ -42,8 +48,11 @@ class CallScreenerTest {
         val ctx = ApplicationProvider.getApplicationContext<Context>()
         db = AppDatabase.inMemory(ctx)
         rules = RulesRepository(db.rules())
-        screener = CallScreener(db, rules, SettingsRepository(ctx), DeviceState(ctx))
+        val settings = SettingsRepository(ctx)
+        spamList = SpamListRepository(db.community(), settings, download = { feed })
+        screener = CallScreener(db, rules, settings, DeviceState(ctx), spamList)
         actions = QuickActions(rules, db)
+        lookup = LookupService(db, screener, settings, DeviceState(ctx), spamList)
     }
 
     @After fun tearDown() = db.close()
@@ -101,5 +110,35 @@ class CallScreenerTest {
         assertEquals(2, db.rules().getAll().size)
         assertEquals(2, rules.importJson(json, replace = false))
         assertEquals(4, db.rules().getAll().size)
+    }
+
+    @Test fun spamListBlocksAfterUpdate() = runBlocking {
+        assertEquals(Verdict.ALLOW, decide("+919876500000").decision.verdict)
+        val r = spamList.update()
+        assertTrue(r is SpamListRepository.Result.Updated)
+        val d = decide("+919876500000").decision
+        assertEquals(Verdict.REJECT, d.verdict)
+        assertEquals(DecisionSource.COMMUNITY_LIST, d.source)
+        assertEquals(1, db.community().getAll().size)
+    }
+
+    @Test fun brokenSpamListKeepsTheOldCopy() = runBlocking {
+        spamList.update()
+        feed = "<html>oops</html>"
+        val r = spamList.update()
+        assertTrue(r is SpamListRepository.Result.Failed)
+        assertEquals(1, db.community().getAll().size)
+        assertEquals(Verdict.REJECT, decide("+919876500000").decision.verdict)
+    }
+
+    @Test fun callerNameIsRecordedAndShownInLookup() = runBlocking {
+        val r = screener.decide("+919812345678", Verification.UNKNOWN, settingsOverride = home, callerName = "  RAVI KUMAR ")
+        screener.record(r)
+        val found = lookup.lookup("+91 98123 45678")!!
+        assertEquals("RAVI KUMAR", found.networkName)
+        assertEquals("+919812345678", found.info.number.e164)
+        assertEquals("Mobile", found.info.type)
+        assertTrue(found.info.operator != null)
+        assertEquals(1, found.stats.numberCalls7d)
     }
 }

@@ -21,8 +21,10 @@ Every decision is made on the phone. RoamShield works with no internet connectio
 4. A spam score for numbers that no rule covers. It uses the number's series (for example India's 140 telemarketing series), how often that series called this week, the network's caller ID verification, the time of day and your own Spam and Not spam marks. Scores above the block level are silenced or rejected, scores above the warn level ring with a warning label.
 5. Screened call history with one-tap actions: block number, block series (you pick the prefix length), always allow, Spam, Not spam.
 6. A label notification for each blocked or suspicious call, such as "Blocked: Telemarketing 140 series", with Allow and Not spam buttons.
-7. "Test a number" on the home screen shows what would happen to any number right now.
-8. Rules export to and import from a JSON file.
+7. Number lookup: type, paste, share or select any number to see its type, the operator it was first issued to, its country and city (landlines), what RoamShield would do if it called now, and your history with it. The name shown is the one your network sent (CNAP) the last time that number called.
+8. A shared spam list (`spam-list/v1/list.json` in this repository) that the app downloads whenever the phone is online, at most every 12 hours. Matching calls are rejected offline and still show in the call log as blocked.
+9. Rules export to and import from a JSON file.
+10. Material 3 design with light and dark themes and optional wallpaper colours.
 
 ## Decision order
 
@@ -33,7 +35,7 @@ The engine stops at the first match:
 3. Series and pattern block rules, most specific first
 4. Country code block rules
 5. Strict roaming, when roaming and turned on
-6. Community list (planned for a later version)
+6. Downloaded spam list
 7. Spam score against your thresholds
 8. Default: the call rings
 
@@ -92,10 +94,12 @@ Pushing a tag such as `v0.1.1` then publishes a GitHub Release with the signed A
 | Caller ID and spam role | Screen and block calls from numbers outside the contacts |
 | `POST_NOTIFICATIONS` | Show block labels |
 
-Not requested: contacts, call log, SMS, phone state, internet. Roaming is read with `TelephonyManager.isNetworkRoaming`, which needs no permission.
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Download the spam list. Call decisions never use the network |
+
+Not requested: contacts, call log, SMS, phone state. Roaming is read with `TelephonyManager.isNetworkRoaming`, which needs no permission.
 
 ## Roadmap
 
 1. Version 1 (this release): rules, roaming mode, history, quick actions, notifications, backup.
 2. Version 2: the weighted spam score in this release is the first step. Next is a small model trained on your own Spam and Not spam marks, run with TensorFlow Lite.
-3. Version 3: an opt-in community spam list, downloaded daily for offline use.
+3. Version 3: let users report spam from the app to a small server that merges reports into the shared list.

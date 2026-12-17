@@ -1,9 +1,10 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.roamshield.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,9 +14,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -26,15 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.roamshield.engine.ActiveIn
 import com.roamshield.engine.Rule
 import com.roamshield.engine.RuleAction
 import com.roamshield.engine.RuleSet
-import com.roamshield.ui.theme.AllowGreen
-import com.roamshield.ui.theme.BlockedRed
-import com.roamshield.ui.theme.WarnAmber
+
+private enum class RuleFilter(val label: String) { ALL("All"), BLOCK("Block"), ALLOW("Allow"), ROAMING("Roaming") }
 
 @Composable
 fun RulesScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
@@ -42,33 +49,53 @@ fun RulesScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<Rule?>(null) }
     var creating by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf(RuleFilter.ALL) }
     val region = vm.homeRegion(settings)
 
-    Box(modifier.fillMaxSize()) {
-        if (rules.isEmpty()) {
-            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("No rules yet", style = MaterialTheme.typography.titleMedium)
-                Text("Add a series such as +91 140 to reject every telemarketing call, or an allow rule for numbers that must always ring.")
-            }
+    val shown = rules.filter {
+        when (filter) {
+            RuleFilter.ALL -> true
+            RuleFilter.BLOCK -> it.action != RuleAction.ALLOW
+            RuleFilter.ALLOW -> it.action == RuleAction.ALLOW
+            RuleFilter.ROAMING -> it.activeIn == ActiveIn.ROAMING_ONLY
         }
+    }
+
+    Box(modifier.fillMaxSize()) {
         LazyColumn(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 104.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(rules, key = { it.id }) { rule ->
-                RuleRow(rule, region, onClick = { editing = rule }, onToggle = { vm.setRuleEnabled(rule, it) })
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+                    RuleFilter.entries.forEach { f ->
+                        FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f.label) })
+                    }
+                }
+            }
+            if (shown.isEmpty()) {
+                item {
+                    EmptyState(
+                        Icons.Filled.Rule,
+                        if (rules.isEmpty()) "No rules yet" else "No rules here",
+                        "Block a series such as +91 140, a country code or one number. Allow rules make sure a number always rings.",
+                    )
+                }
+            }
+            items(shown, key = { it.id }) { rule ->
+                RuleCard(rule, region, onClick = { editing = rule }, onToggle = { vm.setRuleEnabled(rule, it) })
             }
         }
         ExtendedFloatingActionButton(
             onClick = { creating = true },
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("Add rule") },
+            text = { Text("New rule") },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )
     }
 
     if (creating || editing != null) {
-        RuleEditorDialog(
+        RuleEditorSheet(
             initial = editing,
             homeRegion = region,
             onDismiss = { creating = false; editing = null },
@@ -79,28 +106,28 @@ fun RulesScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RuleRow(rule: Rule, region: String, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(rule.name, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    RuleSet.preview(rule.type, rule.value, region) ?: "Cannot read \"${rule.value}\". This rule never matches.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                val color = when (rule.action) {
-                    RuleAction.ALLOW -> AllowGreen
-                    RuleAction.SILENCE -> WarnAmber
-                    RuleAction.REJECT -> BlockedRed
-                }
-                val extra = buildList {
+private fun RuleCard(rule: Rule, region: String, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        ListItem(
+            modifier = Modifier.clickable(onClick = onClick),
+            leadingContent = { StatusAvatar(statusOf(rule.action)) },
+            headlineContent = { Text(rule.name, maxLines = 1) },
+            supportingContent = {
+                val preview = RuleSet.preview(rule.type, rule.value, region) ?: "Cannot read \"${rule.value}\". This rule never matches."
+                val tags = buildList {
+                    add(rule.action.label())
                     add(rule.type.label())
                     if (rule.activeIn != ActiveIn.ALWAYS) add(rule.activeIn.label())
                     rule.timeWindow?.let { add(it.label()) }
                 }.joinToString("  ·  ")
-                Text("${rule.action.label()}  ·  $extra", color = color, style = MaterialTheme.typography.labelMedium)
-            }
-            Switch(checked = rule.enabled, onCheckedChange = onToggle)
-        }
+                Text("$preview\n$tags", maxLines = 2)
+            },
+            trailingContent = { Switch(checked = rule.enabled, onCheckedChange = onToggle) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        )
     }
 }

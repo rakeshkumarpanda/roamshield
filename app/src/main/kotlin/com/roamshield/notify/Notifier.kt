@@ -39,7 +39,7 @@ class Notifier(private val context: Context) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    fun onScreened(callId: Long, decision: Decision, settings: AppSettings) {
+    fun onScreened(callId: Long, decision: Decision, settings: AppSettings, callerName: String? = null) {
         if (!canPost()) return
         val verdict = decision.verdict
         val wanted = when {
@@ -50,14 +50,14 @@ class Notifier(private val context: Context) {
         }
         if (!wanted) return
 
-        val number = decision.number?.e164 ?: "Hidden number"
+        val number = listOfNotNull(callerName, decision.number?.e164 ?: "Hidden number").joinToString("  ·  ")
         val reasons = decision.score?.reasons.orEmpty()
         val text = buildString {
             append(number)
             if (reasons.isNotEmpty()) append("\n").append(reasons.joinToString("\n") { "• $it" })
         }
         val title = when (verdict) {
-            Verdict.ALLOW -> "Unknown caller: ${decision.number?.let { com.roamshield.engine.PhoneNormalizer.seriesOf(it) } ?: ""} series"
+            Verdict.ALLOW -> "Unknown caller from series ${decision.number?.let { com.roamshield.engine.PhoneNormalizer.seriesOf(it) } ?: ""}"
             else -> decision.label
         }
         val channel = if (verdict.isBlocked) CHANNEL_BLOCKED else CHANNEL_LABELS

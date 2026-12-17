@@ -58,6 +58,12 @@ interface CallDao {
     @Query("SELECT COUNT(*) FROM screened_calls WHERE verdict IN ('REJECT', 'SILENCE') AND time >= :since")
     fun observeBlockedSince(since: Long): Flow<Int>
 
+    @Query("SELECT callerName FROM screened_calls WHERE number = :number AND callerName IS NOT NULL AND callerName != '' ORDER BY time DESC LIMIT 1")
+    suspend fun latestCallerName(number: String): String?
+
+    @Query("SELECT * FROM screened_calls WHERE number = :number ORDER BY time DESC LIMIT 1")
+    suspend fun lastCallFrom(number: String): ScreenedCallEntity?
+
     @Query("DELETE FROM screened_calls")
     suspend fun clear()
 
@@ -78,4 +84,25 @@ interface FeedbackDao {
 
     @Query("SELECT * FROM feedback")
     fun observeAll(): Flow<List<FeedbackEntity>>
+}
+
+@Dao
+interface CommunityDao {
+    @Query("SELECT * FROM community_entries")
+    suspend fun getAll(): List<CommunityEntryEntity>
+
+    @Query("SELECT COUNT(*) FROM community_entries")
+    fun observeCount(): Flow<Int>
+
+    @Insert
+    suspend fun insertAll(entries: List<CommunityEntryEntity>)
+
+    @Query("DELETE FROM community_entries")
+    suspend fun deleteAll()
+
+    @Transaction
+    suspend fun replaceAll(entries: List<CommunityEntryEntity>) {
+        deleteAll()
+        insertAll(entries)
+    }
 }
