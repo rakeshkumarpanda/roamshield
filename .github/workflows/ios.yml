@@ -1,0 +1,83 @@
+name: iOS
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "ios/**"
+      - "spam-list/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - "spam-list/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Core tests (RoamShieldKit)
+        working-directory: ios/RoamShieldKit
+        run: |
+          set -o pipefail
+          swift test 2>&1 | xcbeautify --renderer github-actions
+
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/RoamShield.xcodeproj -scheme RoamShield -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify --renderer github-actions
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/RoamShield.xcodeproj -scheme RoamShield -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | xcbeautify --renderer github-actions
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R build/device/Build/Products/Release-iphoneos/RoamShield.app out/Payload/
+          (cd out && zip -qry RoamShield-unsigned.ipa Payload)
+          ls -l out
+
+      - name: Screenshots
+        run: ios/scripts/simulator-screenshots.sh build/sim/Build/Products/Debug-iphonesimulator/RoamShield.app out/screenshots
+
+      # A draft release holds the unsigned IPA and screenshots. Drafts are only visible to people
+      # with write access. Earlier iOS preview drafts are removed so only the newest stays.
+      - name: Draft release with IPA and screenshots
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '.[] | select(.draft and (.name | startswith("RoamShield iOS preview"))) | .id'); do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/$id"
+          done
+          gh release create "ios-build-${GITHUB_RUN_NUMBER}" \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "RoamShield iOS preview ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME})" \
+            --notes "Unsigned iPhone build and simulator screenshots from ${GITHUB_SHA}. Install steps: ios/INSTALL.md." \
+            out/RoamShield-unsigned.ipa out/screenshots/*.png
