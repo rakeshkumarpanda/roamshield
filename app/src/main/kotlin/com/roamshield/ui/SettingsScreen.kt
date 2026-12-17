@@ -88,7 +88,7 @@ fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = 
                 }
                 Text(
                     "A forced restart with the hardware buttons and safe mode can't be blocked by any app. " +
-                        "The guard starts again after the first unlock following a restart.",
+                        "The guard keeps working after a restart, before the phone is first unlocked.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

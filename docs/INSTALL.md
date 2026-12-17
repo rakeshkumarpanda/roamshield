@@ -57,7 +57,7 @@ Google is rolling out developer verification for apps installed outside the Play
 3. If Android says the setting is restricted (apps installed from a file), open Settings, Apps, RoamShield, tap the three-dot menu, choose Allow restricted settings, and repeat step 2.
 4. Lock the phone and pull down from the top. Quick Settings should close at once. Holding the power button on the lock screen should close the power menu too.
 
-Limits: a forced restart with the hardware buttons and safe mode can't be blocked by any app. The guard starts again after the first unlock following a restart. Your Pixel's own Theft protection settings (Theft Detection Lock, Offline Device Lock, Identity Check) and Lock Quick Settings connectivity under Display and touch, Lock screen, add to it.
+Limits: a forced restart with the hardware buttons and safe mode can't be blocked by any app. The guard keeps working after a restart, before the phone is first unlocked. Your Pixel's own Theft protection settings (Theft Detection Lock, Offline Device Lock, Identity Check) and Lock Quick Settings connectivity under Display and touch, Lock screen, add to it.
 
 ## Updating
 
