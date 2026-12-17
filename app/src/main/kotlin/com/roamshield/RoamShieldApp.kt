@@ -1,0 +1,58 @@
+package com.roamshield
+
+import android.app.Application
+import android.content.Context
+import com.roamshield.data.AppDatabase
+import com.roamshield.data.QuickActions
+import com.roamshield.data.RulesRepository
+import com.roamshield.data.SettingsRepository
+import com.roamshield.engine.PhoneNormalizer
+import com.roamshield.notify.Notifier
+import com.roamshield.screening.CallScreener
+import com.roamshield.screening.DeviceState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+
+class RoamShieldApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        container.start()
+    }
+}
+
+/** Hand-made dependency container. Small app, no DI framework. */
+class AppContainer(context: Context, val db: AppDatabase = AppDatabase.create(context)) {
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val settings = SettingsRepository(context)
+    val device = DeviceState(context)
+    val rules = RulesRepository(db.rules())
+    val screener = CallScreener(db, rules, settings, device)
+    val notifier = Notifier(context)
+    val actions = QuickActions(rules, db)
+
+    fun start() {
+        notifier.createChannels()
+        appScope.launch {
+            // Load phone metadata and rules early, so the first call is screened fast.
+            val s = settings.current()
+            PhoneNormalizer.warmUp(device.homeRegion(s))
+            combine(rules.rules, settings.settings) { r, st -> r to device.homeRegion(st) }
+                .collect { (r, region) -> rules.onRulesChanged(r, region) }
+        }
+    }
+
+    /** Runs after the call has been answered: history entry and label notification. */
+    fun afterScreening(result: CallScreener.Result) {
+        appScope.launch {
+            val id = screener.record(result)
+            notifier.onScreened(id, result.decision, result.settings)
+        }
+    }
+}
