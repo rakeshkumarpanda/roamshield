@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.ViewModule
@@ -116,11 +115,10 @@ fun HistoryScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = M
                 ListItem(
                     modifier = Modifier.clickable { selected = call },
                     leadingContent = { StatusAvatar(statusOf(call.verdict, call.source == DecisionSource.ALLOW_RULE.name)) },
-                    headlineContent = { Text(call.callerName ?: call.number.ifEmpty { "Hidden number" }, maxLines = 1) },
+                    headlineContent = { Text(call.number.ifEmpty { "Hidden number" }, maxLines = 1) },
                     supportingContent = {
                         Text(
                             buildString {
-                                if (call.callerName != null) append(call.number).append("  ·  ")
                                 append(call.reason)
                                 if (call.roaming) append("  ·  roaming")
                             },
@@ -148,7 +146,7 @@ fun HistoryScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = M
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
                 ListItem(
                     leadingContent = { StatusAvatar(statusOf(call.verdict, call.source == DecisionSource.ALLOW_RULE.name), 48.dp) },
-                    headlineContent = { Text(call.callerName ?: call.number.ifEmpty { "Hidden number" }, style = MaterialTheme.typography.titleLarge) },
+                    headlineContent = { Text(call.number.ifEmpty { "Hidden number" }, style = MaterialTheme.typography.titleLarge) },
                     supportingContent = {
                         Text("${verdictWord(call.verdict)}  ·  ${call.reason}\n${formatDateTime(call.time)}${if (call.roaming) "  ·  roaming" else ""}")
                     },
@@ -163,7 +161,6 @@ fun HistoryScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = M
                 }
                 if (call.number.isNotEmpty()) {
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                    SheetAction(Icons.Filled.PersonSearch, "Look up this number") { actions.openLookup(call.number); selected = null }
                     SheetAction(Icons.Filled.Block, "Block this number") { vm.blockNumber(call.number); selected = null }
                     SheetAction(Icons.Filled.ViewModule, "Block a series…") { seriesFor = call; selected = null }
                     SheetAction(Icons.Filled.CheckCircle, "Always allow") { vm.allowNumber(call.number); selected = null }

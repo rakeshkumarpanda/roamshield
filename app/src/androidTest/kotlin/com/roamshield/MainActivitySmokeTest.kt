@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class MainActivitySmokeTest {
     @Test fun opensEveryTabWithoutCrashing() {
-        for (tab in 0..4) {
+        for (tab in 0..3) {
             ActivityScenario.launch<MainActivity>(
                 android.content.Intent(androidx.test.core.app.ApplicationProvider.getApplicationContext(), MainActivity::class.java)
                     .putExtra(MainActivity.EXTRA_TAB, tab),

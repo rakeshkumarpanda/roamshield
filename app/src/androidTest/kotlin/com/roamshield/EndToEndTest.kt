@@ -32,7 +32,7 @@ class EndToEndTest {
     @Test fun seed() = runBlocking {
         container.db.clearAllTables()
         container.settings.setOnboardingDone()
-        container.settings.update { it.copy(homeRegionOverride = "IN", roamingMode = RoamingMode.OFF) }
+        container.settings.update { it.copy(homeRegionOverride = "IN", roamingMode = RoamingMode.OFF, lockGuard = true) }
         container.rules.save(Rule(name = "Telemarketing 140 series", type = RuleType.PREFIX, value = "140", action = RuleAction.REJECT))
         container.rules.save(Rule(name = "Loan caller", type = RuleType.EXACT, value = "+917011122233", action = RuleAction.SILENCE))
         assertEquals(2, container.db.rules().getAll().size)

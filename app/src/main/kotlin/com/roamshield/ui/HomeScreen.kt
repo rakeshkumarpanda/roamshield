@@ -21,7 +21,7 @@ import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.FlightTakeoff
 import androidx.compose.material.icons.filled.GppBad
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
@@ -153,7 +153,7 @@ fun HomeScreen(vm: AppViewModel, actions: RootActions, onTab: (Int) -> Unit, mod
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ShortcutTile("Look up a number", Icons.Filled.PersonSearch, Modifier.weight(1f)) { onTab(MainActivity.TAB_LOOKUP) }
+            ShortcutTile("Lock screen guard", Icons.Filled.Lock, Modifier.weight(1f)) { onTab(MainActivity.TAB_SETTINGS) }
             ShortcutTile("Add a rule", Icons.Filled.Add, Modifier.weight(1f)) { onTab(MainActivity.TAB_RULES) }
         }
 
@@ -176,7 +176,7 @@ fun HomeScreen(vm: AppViewModel, actions: RootActions, onTab: (Int) -> Unit, mod
                 history.take(3).forEach { call ->
                     ListItem(
                         leadingContent = { StatusAvatar(statusOf(call.verdict, call.source == "ALLOW_RULE")) },
-                        headlineContent = { Text(call.callerName ?: call.number.ifEmpty { "Hidden number" }, maxLines = 1) },
+                        headlineContent = { Text(call.number.ifEmpty { "Hidden number" }, maxLines = 1) },
                         supportingContent = { Text("${verdictWord(call.verdict)}  ·  ${call.reason}", maxLines = 1) },
                         trailingContent = { Text(ago(call.time), style = MaterialTheme.typography.labelSmall) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),

@@ -50,6 +50,15 @@ Google is rolling out developer verification for apps installed outside the Play
 3. Add allow rules for numbers that must reach you, such as your bank, airline or hotel.
 4. Ask your operator to turn off call forwarding and voicemail diversion while roaming. A rejected call can still be diverted to voicemail, and some roaming packs charge for that.
 
+## 6. Lock screen guard (optional)
+
+1. In RoamShield, open Settings and turn on Guard the lock screen.
+2. Android opens Accessibility settings. Tap RoamShield lock screen guard and turn it on.
+3. If Android says the setting is restricted (apps installed from a file), open Settings, Apps, RoamShield, tap the three-dot menu, choose Allow restricted settings, and repeat step 2.
+4. Lock the phone and pull down from the top. Quick Settings should close at once. Holding the power button on the lock screen should close the power menu too.
+
+Limits: a forced restart with the hardware buttons and safe mode can't be blocked by any app. The guard starts again after the first unlock following a restart. Your Pixel's own Theft protection settings (Theft Detection Lock, Offline Device Lock, Identity Check) and Lock Quick Settings connectivity under Display and touch, Lock screen, add to it.
+
 ## Updating
 
 Install the new APK over the old one. Your rules and history stay. If Android says the package conflicts with an existing one, the new APK was signed with a different key. Export your rules (Settings, Backup), uninstall, install the new APK and import the rules again.

@@ -21,8 +21,6 @@ kotlin {
 
 dependencies {
     api("com.googlecode.libphonenumber:libphonenumber:9.0.46")
-    api("com.googlecode.libphonenumber:geocoder:3.46")
-    api("com.googlecode.libphonenumber:carrier:2.46")
     api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
 
     testImplementation(kotlin("test"))

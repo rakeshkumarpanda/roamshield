@@ -58,12 +58,67 @@ for mode in light dark; do
   if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   sleep 2
   open_tab 0; shot "$mode-1-home"
-  adb shell am start -W -n "$APP/.ui.MainActivity" -f 0x10008000 --es lookup "+911401234567" > /dev/null; shot "$mode-2-lookup"
-  open_tab 2; shot "$mode-3-rules"
-  open_tab 3; shot "$mode-4-history"
-  open_tab 4; shot "$mode-5-settings"
+  open_tab 1; shot "$mode-2-rules"
+  open_tab 2; shot "$mode-3-history"
+  open_tab 3; shot "$mode-4-settings"
 done
 adb shell cmd uimode night no
+
+echo "== Lock screen guard: Quick Settings and the power menu close while locked"
+GUARD="$APP/com.roamshield.guard.LockGuardService"
+adb shell settings put secure enabled_accessibility_services "$GUARD"
+adb shell settings put secure accessibility_enabled 1
+sleep 3
+adb shell dumpsys accessibility | grep -q "LockGuardService" || { echo "::error::Lock screen guard service is not bound"; exit 1; }
+open_tab 3; shot "light-5-settings-guard"
+adb shell input keyevent KEYCODE_HOME
+adb shell locksettings set-pin 1234
+ui_dump() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true; adb exec-out cat /sdcard/ui.xml > "$LOGS/$1.xml" 2>/dev/null || true; }
+lock_phone() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }
+guard_log() { adb logcat -d -s RoamShieldGuard:* > "$LOGS/logcat-guard-$1.txt" || true; cat "$LOGS/logcat-guard-$1.txt"; }
+lock_phone
+adb shell dumpsys window | grep -iE "mDreamingLockscreen|isKeyguardShowing|mShowingLockscreen|KeyguardShowing" | head -5 || true
+ui_dump guard-0-locked
+adb logcat -c
+sleep 4
+guard_log idle
+if grep -q "Closed" "$LOGS/logcat-guard-idle.txt"; then
+  echo "::error::Lock screen guard acted while nothing was open"; exit 1
+fi
+
+adb logcat -c
+adb shell cmd statusbar expand-settings
+sleep 1; ui_dump guard-1-quick-settings
+sleep 2; shot "guard-1-quick-settings-locked"
+guard_log qs
+grep -q "Closed Quick Settings" "$LOGS/logcat-guard-qs.txt" || { echo "::error::Quick Settings stayed open on the lock screen"; exit 1; }
+
+adb logcat -c
+adb shell input keyevent --longpress KEYCODE_POWER
+sleep 1; ui_dump guard-2-power-menu
+sleep 2; shot "guard-2-power-menu-locked"
+guard_log power
+grep -q "Closed the power menu" "$LOGS/logcat-guard-power.txt" || { echo "::error::The power menu stayed open on the lock screen"; exit 1; }
+
+echo "-- unlocked: Quick Settings must stay open"
+adb shell input keyevent KEYCODE_BACK
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell input swipe 160 560 160 120 200
+sleep 2
+adb shell input text 1234
+adb shell input keyevent KEYCODE_ENTER
+sleep 3
+adb logcat -c
+adb shell cmd statusbar expand-settings
+sleep 3; shot "guard-3-quick-settings-unlocked"
+guard_log unlocked
+if grep -q "Closed" "$LOGS/logcat-guard-unlocked.txt"; then
+  echo "::error::Lock screen guard closed Quick Settings on an unlocked phone"; exit 1
+fi
+adb shell cmd statusbar collapse
+adb shell locksettings clear --old 1234
+adb shell settings delete secure enabled_accessibility_services || true
+echo "Lock screen guard passed"
 
 echo "== Release build: install, open, and block a real call using the downloaded spam list"
 adb uninstall com.roamshield.test || true

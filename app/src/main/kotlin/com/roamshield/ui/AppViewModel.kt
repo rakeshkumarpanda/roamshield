@@ -14,7 +14,6 @@ import com.roamshield.engine.Verification
 import com.roamshield.data.SpamListRepository
 import com.roamshield.data.SpamListWorker
 import com.roamshield.screening.CallScreener
-import com.roamshield.screening.LookupResult
 import com.roamshield.screening.NetworkInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -65,8 +64,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _spamUpdating = MutableStateFlow(false)
     val spamUpdating: StateFlow<Boolean> = _spamUpdating.asStateFlow()
 
-    private val _lookup = MutableStateFlow<LookupState>(LookupState.Idle)
-    val lookup: StateFlow<LookupState> = _lookup.asStateFlow()
+    private val _guardServiceOn = MutableStateFlow(false)
+    /** Whether the lock screen guard is switched on in the phone's Accessibility settings. */
+    val guardServiceOn: StateFlow<Boolean> = _guardServiceOn.asStateFlow()
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages
@@ -76,6 +76,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _network.value = container.device.network()
         _roleHeld.value = app.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
         _notificationsAllowed.value = container.notifier.canPost()
+        _guardServiceOn.value = com.roamshield.guard.LockGuardService.isServiceOn(app)
     }
 
     fun homeRegion(s: AppSettings = settings.value): String = container.device.homeRegion(s, network.value)
@@ -136,17 +137,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         _testResult.value = null
     }
 
-    fun lookup(raw: String) = viewModelScope.launch {
-        if (raw.isBlank()) return@launch
-        _lookup.value = LookupState.Loading
-        val result = container.lookup.lookup(raw)
-        _lookup.value = if (result == null) LookupState.NotANumber else LookupState.Found(result)
-    }
-
-    fun clearLookup() {
-        _lookup.value = LookupState.Idle
-    }
-
     fun updateSpamList() = viewModelScope.launch {
         if (_spamUpdating.value) return@launch
         _spamUpdating.value = true
@@ -191,11 +181,4 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun say(text: String) {
         _messages.tryEmit(text)
     }
-}
-
-sealed interface LookupState {
-    data object Idle : LookupState
-    data object Loading : LookupState
-    data object NotANumber : LookupState
-    data class Found(val result: LookupResult) : LookupState
 }

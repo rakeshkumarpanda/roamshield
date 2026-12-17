@@ -15,11 +15,13 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -50,6 +52,7 @@ fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = 
     val settings by vm.settings.collectAsStateWithLifecycle()
     val spamSize by vm.spamListSize.collectAsStateWithLifecycle()
     val spamUpdating by vm.spamUpdating.collectAsStateWithLifecycle()
+    val guardServiceOn by vm.guardServiceOn.collectAsStateWithLifecycle()
     val e = settings.engine
     var askImport by remember { mutableStateOf(false) }
 
@@ -57,6 +60,41 @@ fun SettingsScreen(vm: AppViewModel, actions: RootActions, modifier: Modifier = 
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        SectionCard("Lock screen guard", icon = Icons.Filled.Lock) {
+            SwitchRow(
+                "Guard the lock screen", settings.lockGuard,
+                { on ->
+                    vm.updateSettings { it.copy(lockGuard = on) }
+                    if (on && !guardServiceOn) actions.openAccessibilitySettings()
+                },
+                supporting = "While the phone is locked, Quick Settings and the power menu close as soon as they open.",
+            )
+            if (settings.lockGuard) {
+                val status = if (guardServiceOn) "Active" else "Needs one more step"
+                Text(
+                    status,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (guardServiceOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+                if (!guardServiceOn) {
+                    Text(
+                        "Open Accessibility settings, tap RoamShield lock screen guard and turn it on. " +
+                            "If Android says the setting is restricted, open App info for RoamShield, tap the three-dot menu, " +
+                            "choose Allow restricted settings, then try again.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    FilledTonalButton(onClick = actions.openAccessibilitySettings) { Text("Open Accessibility settings") }
+                }
+                Text(
+                    "A forced restart with the hardware buttons and safe mode can't be blocked by any app. " +
+                        "The guard starts again after the first unlock following a restart.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
         SectionCard("Appearance", icon = Icons.Filled.Palette) {
             Segmented(ThemeMode.entries, settings.themeMode, {
                 when (it) {

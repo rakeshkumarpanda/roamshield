@@ -69,7 +69,7 @@ data class ScreenedCallEntity(
     /** AI reasons joined with new lines. */
     val aiReasons: String,
     val roaming: Boolean,
-    /** Name the network showed for the caller (CNAP), when it sent one. */
+    /** Unused since 0.3. Kept so the version 2 database schema does not change. */
     val callerName: String? = null,
 )
 

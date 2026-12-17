@@ -39,7 +39,7 @@ class Notifier(private val context: Context) {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    fun onScreened(callId: Long, decision: Decision, settings: AppSettings, callerName: String? = null) {
+    fun onScreened(callId: Long, decision: Decision, settings: AppSettings) {
         if (!canPost()) return
         val verdict = decision.verdict
         val wanted = when {
@@ -50,7 +50,7 @@ class Notifier(private val context: Context) {
         }
         if (!wanted) return
 
-        val number = listOfNotNull(callerName, decision.number?.e164 ?: "Hidden number").joinToString("  ·  ")
+        val number = decision.number?.e164 ?: "Hidden number"
         val reasons = decision.score?.reasons.orEmpty()
         val text = buildString {
             append(number)

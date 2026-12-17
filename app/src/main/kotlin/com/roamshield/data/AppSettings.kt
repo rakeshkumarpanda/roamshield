@@ -40,6 +40,8 @@ data class AppSettings(
     val historyDays: Int = 90,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    /** Close Quick Settings and the power menu whenever they open on the lock screen. */
+    val lockGuard: Boolean = false,
     val spamListUrl: String = DEFAULT_SPAM_LIST_URL,
     val spamList: SpamListState = SpamListState(),
 ) {
@@ -71,6 +73,7 @@ class SettingsRepository(private val context: Context) {
         val communityAction = stringPreferencesKey("community_action")
         val themeMode = stringPreferencesKey("theme_mode")
         val dynamicColor = booleanPreferencesKey("dynamic_color")
+        val lockGuard = booleanPreferencesKey("lock_guard")
         val spamListUrl = stringPreferencesKey("spam_list_url")
         val spamChecked = longPreferencesKey("spam_list_checked")
         val spamUpdated = stringPreferencesKey("spam_list_updated")
@@ -108,6 +111,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.communityAction] = e.communityAction.name
             prefs[Keys.themeMode] = next.themeMode.name
             prefs[Keys.dynamicColor] = next.dynamicColor
+            prefs[Keys.lockGuard] = next.lockGuard
             prefs[Keys.spamListUrl] = next.spamListUrl
             prefs[Keys.spamChecked] = next.spamList.lastChecked
             prefs[Keys.spamUpdated] = next.spamList.lastUpdated
@@ -138,6 +142,7 @@ class SettingsRepository(private val context: Context) {
             notifyAllowedUnknown = this[Keys.notifyAllowed] ?: d.notifyAllowedUnknown,
             themeMode = this[Keys.themeMode]?.let { v -> ThemeMode.entries.firstOrNull { it.name == v } } ?: d.themeMode,
             dynamicColor = this[Keys.dynamicColor] ?: d.dynamicColor,
+            lockGuard = this[Keys.lockGuard] ?: d.lockGuard,
             spamListUrl = this[Keys.spamListUrl]?.ifBlank { null } ?: d.spamListUrl,
             spamList = SpamListState(
                 lastChecked = this[Keys.spamChecked] ?: 0,

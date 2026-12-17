@@ -35,8 +35,6 @@ class CallScreener(
         val ctx: CallContext,
         val settings: AppSettings,
         val elapsedMs: Long,
-        /** Name the network showed for the caller (CNAP), if any. */
-        val callerName: String? = null,
     )
 
     suspend fun decide(
@@ -44,7 +42,6 @@ class CallScreener(
         verification: Verification,
         roamingOverride: Boolean? = null,
         settingsOverride: AppSettings? = null,
-        callerName: String? = null,
     ): Result {
         val started = System.nanoTime()
         val settings = settingsOverride ?: settingsRepo.current()
@@ -64,7 +61,7 @@ class CallScreener(
         val stats = if (number != null && settings.engine.aiEnabled) stats(number, now) else CallerStats.EMPTY
         val community = if (settings.engine.communityEnabled) spamList.list() else com.roamshield.engine.CommunityList.EMPTY
         val decision = engine.decide(rawNumber, ctx, ruleSet, settings.engine, stats, community)
-        return Result(decision, ctx, settings, (System.nanoTime() - started) / 1_000_000, callerName?.trim()?.ifEmpty { null })
+        return Result(decision, ctx, settings, (System.nanoTime() - started) / 1_000_000)
     }
 
     suspend fun stats(number: NormalizedNumber, now: Long): CallerStats {
@@ -97,7 +94,6 @@ class CallScreener(
             aiScore = d.score?.value,
             aiReasons = d.score?.reasons?.joinToString("\n").orEmpty(),
             roaming = result.ctx.isRoaming,
-            callerName = result.callerName,
         )
         val id = db.calls().insert(entity)
         db.calls().deleteOlderThan(clock() - DAY * result.settings.historyDays)

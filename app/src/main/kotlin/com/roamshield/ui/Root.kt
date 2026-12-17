@@ -5,12 +5,10 @@ package com.roamshield.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.PersonSearch
 import androidx.compose.material.icons.outlined.Rule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
@@ -39,7 +37,6 @@ private data class TabSpec(val title: String, val selected: ImageVector, val uns
 
 private val tabs = listOf(
     TabSpec("Home", Icons.Filled.Shield, Icons.Outlined.Shield),
-    TabSpec("Lookup", Icons.Filled.PersonSearch, Icons.Outlined.PersonSearch),
     TabSpec("Rules", Icons.Filled.Rule, Icons.Outlined.Rule),
     TabSpec("History", Icons.Filled.History, Icons.Outlined.History),
     TabSpec("Settings", Icons.Filled.Settings, Icons.Outlined.Settings),
@@ -50,8 +47,6 @@ fun RoamShieldRoot(
     vm: AppViewModel,
     tab: Int,
     onTab: (Int) -> Unit,
-    lookupRequest: String?,
-    onLookupHandled: () -> Unit,
     actions: RootActions,
 ) {
     val onboardingDone by vm.onboardingDone.collectAsStateWithLifecycle()
@@ -105,7 +100,6 @@ fun RoamShieldRoot(
         val modifier = Modifier.padding(padding)
         when (tab) {
             MainActivity.TAB_HOME -> HomeScreen(vm, actions, onTab, modifier)
-            MainActivity.TAB_LOOKUP -> LookupScreen(vm, lookupRequest, onLookupHandled, modifier)
             MainActivity.TAB_RULES -> RulesScreen(vm, modifier)
             MainActivity.TAB_HISTORY -> HistoryScreen(vm, actions, modifier)
             else -> SettingsScreen(vm, actions, modifier)

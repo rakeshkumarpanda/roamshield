@@ -37,7 +37,6 @@ class AppContainer(private val context: Context, val db: AppDatabase = AppDataba
     val rules = RulesRepository(db.rules())
     val spamList = SpamListRepository(db.community(), settings)
     val screener = CallScreener(db, rules, settings, device, spamList)
-    val lookup = com.roamshield.screening.LookupService(db, screener, settings, device, spamList)
     val notifier = Notifier(context)
     val actions = QuickActions(rules, db)
 
@@ -46,6 +45,7 @@ class AppContainer(private val context: Context, val db: AppDatabase = AppDataba
         SpamListWorker.schedule(context)
         appScope.launch {
             settings.current().spamList.let { if (it.lastChecked == 0L || it.entries == 0) SpamListWorker.runSoon(context) }
+            db.calls().forgetCallerNames()
         }
         appScope.launch {
             // Load phone metadata and rules early, so the first call is screened fast.
@@ -60,7 +60,7 @@ class AppContainer(private val context: Context, val db: AppDatabase = AppDataba
     fun afterScreening(result: CallScreener.Result) {
         appScope.launch {
             val id = screener.record(result)
-            notifier.onScreened(id, result.decision, result.settings, result.callerName)
+            notifier.onScreened(id, result.decision, result.settings)
         }
     }
 }

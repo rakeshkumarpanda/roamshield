@@ -58,11 +58,9 @@ interface CallDao {
     @Query("SELECT COUNT(*) FROM screened_calls WHERE verdict IN ('REJECT', 'SILENCE') AND time >= :since")
     fun observeBlockedSince(since: Long): Flow<Int>
 
-    @Query("SELECT callerName FROM screened_calls WHERE number = :number AND callerName IS NOT NULL AND callerName != '' ORDER BY time DESC LIMIT 1")
-    suspend fun latestCallerName(number: String): String?
-
-    @Query("SELECT * FROM screened_calls WHERE number = :number ORDER BY time DESC LIMIT 1")
-    suspend fun lastCallFrom(number: String): ScreenedCallEntity?
+    /** Version 0.2 saved caller names. They are no longer used, so wipe any that remain. */
+    @Query("UPDATE screened_calls SET callerName = NULL WHERE callerName IS NOT NULL")
+    suspend fun forgetCallerNames()
 
     @Query("DELETE FROM screened_calls")
     suspend fun clear()

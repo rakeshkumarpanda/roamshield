@@ -1,4 +1,4 @@
-# libphonenumber, its geocoder and carrier data load metadata files by class-relative paths.
+# libphonenumber loads metadata files by class-relative paths.
 -keep class com.google.i18n.phonenumbers.** { *; }
 -dontwarn com.google.i18n.phonenumbers.**
 
