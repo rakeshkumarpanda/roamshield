@@ -82,6 +82,11 @@ panel_nodes() {
     | grep -iE 'qs_|quick_|tile_|brightness|global_actions|power|restart|emergency|lockdown|screenshot' \
     | sed -E 's/.*(text="[^"]*").*(resource-id="[^"]*").*(content-desc="[^"]*").*(bounds="[^"]*").*/\1 \2 \3 \4/' | head -40 || true
 }
+# Hold the power button for 2 seconds. A quick long-press event is too short for the power menu.
+long_power() {
+  adb shell input keyevent --duration 2000 KEYCODE_POWER \
+    || { adb emu event send EV_KEY:KEY_POWER:1; sleep 2; adb emu event send EV_KEY:KEY_POWER:0; }
+}
 lock_phone() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }
 guard_log() { adb logcat -d -s RoamShieldGuard:* > "$LOGS/logcat-guard-$1.txt" || true; cat "$LOGS/logcat-guard-$1.txt"; }
 lock_phone
@@ -107,7 +112,7 @@ grep -q "Closed Quick Settings" "$LOGS/logcat-guard-qs.txt" || { echo "::error::
 if grep -q "tile_label" "$LOGS/guard-1b-after-close.xml"; then echo "::error::Quick Settings stayed open on the lock screen"; exit 1; fi
 
 adb logcat -c
-adb shell input keyevent --longpress KEYCODE_POWER
+long_power
 sleep 1; ui_dump guard-2-power-menu; panel_nodes guard-2-power-menu
 sleep 2; shot "guard-2-power-menu-locked"
 guard_log power
@@ -126,7 +131,7 @@ guard_log boot
 grep -q "connected, switch on" "$LOGS/logcat-guard-boot.txt" || { echo "::error::Lock screen guard did not start before the first unlock"; exit 1; }
 adb logcat -c
 adb shell input keyevent KEYCODE_WAKEUP
-adb shell input keyevent --longpress KEYCODE_POWER
+long_power
 sleep 3; shot "guard-4-power-menu-after-restart"
 guard_log reboot
 grep -q "Closed the power menu" "$LOGS/logcat-guard-reboot.txt" || { echo "::error::The power menu stayed open after a restart"; exit 1; }
