@@ -1,0 +1,467 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D1DD1603C8A8B2A080F6EDCC /* RoamShieldKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8AFEC2797CA637F41BA96CC8 /* RoamShieldKit */; };
+		A6BFEB29FE4032C85B0C65E2 /* RoamShieldKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7C4DD585628F260DDAF3CE5B /* RoamShieldKit */; };
+		77620C77F3C2A8DEFC4C68BB /* RoamShieldCallDirectory.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5ED6303BFBBD61F319ABEF0A /* RoamShieldCallDirectory.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FC3BCF01D1CFFE17BD7F7B02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4667C3EA294242EE64DAE044 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C92C74FE920828B9385D95F9;
+			remoteInfo = RoamShieldCallDirectory;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		154DEED270AF501972A1E0A7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				77620C77F3C2A8DEFC4C68BB /* RoamShieldCallDirectory.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		93ABA190C4AB453A079BA86D /* RoamShield.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RoamShield.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5ED6303BFBBD61F319ABEF0A /* RoamShieldCallDirectory.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RoamShieldCallDirectory.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9448E71C74EC46A14698B116 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		874084B21490FA3C14926019 /* RoamShield-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "RoamShield-Info.plist"; sourceTree = "<group>"; };
+		9A923C4CA539D51BBB49B382 /* CallDirectory-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CallDirectory-Info.plist"; sourceTree = "<group>"; };
+		28E4220F61ADBE4FAD3E29E9 /* RoamShield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RoamShield.entitlements; sourceTree = "<group>"; };
+		7C9E7B8D14CDCE3AE24ADE24 /* CallDirectory.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CallDirectory.entitlements; sourceTree = "<group>"; };
+		886570D24D904CACF0A3C5A1 /* RoamShieldKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RoamShieldKit; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		E36A612E05A8138D534FFB14 /* RoamShield */ = {isa = PBXFileSystemSynchronizedRootGroup; path = RoamShield; sourceTree = "<group>"; };
+		C8E36E7B80EE4FBC8171C89B /* CallDirectory */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CallDirectory; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		ECF9C4CE0179D7B45CFF76F7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1DD1603C8A8B2A080F6EDCC /* RoamShieldKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		26B017DC3D8CD8C61EAC08D5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A6BFEB29FE4032C85B0C65E2 /* RoamShieldKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3BE8E8E3478C14DBF2C13EA7 = {
+			isa = PBXGroup;
+			children = (
+				E36A612E05A8138D534FFB14 /* RoamShield */,
+				C8E36E7B80EE4FBC8171C89B /* CallDirectory */,
+				886570D24D904CACF0A3C5A1 /* RoamShieldKit */,
+				95FF7EA180F5BD7A110666CD /* Config */,
+				AA69DA26BD63E623158977FF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		95FF7EA180F5BD7A110666CD /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				9448E71C74EC46A14698B116 /* Signing.xcconfig */,
+				874084B21490FA3C14926019 /* RoamShield-Info.plist */,
+				28E4220F61ADBE4FAD3E29E9 /* RoamShield.entitlements */,
+				9A923C4CA539D51BBB49B382 /* CallDirectory-Info.plist */,
+				7C9E7B8D14CDCE3AE24ADE24 /* CallDirectory.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		AA69DA26BD63E623158977FF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				93ABA190C4AB453A079BA86D /* RoamShield.app */,
+				5ED6303BFBBD61F319ABEF0A /* RoamShieldCallDirectory.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		755A04E6B4127DC00F09AB71 /* RoamShield */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D5D8D5FC2E96BA81368E79F1 /* Build configuration list for PBXNativeTarget "RoamShield" */;
+			buildPhases = (
+				1DF2FFB86C5A4B2F98A9C51C /* Sources */,
+				ECF9C4CE0179D7B45CFF76F7 /* Frameworks */,
+				EE93AC82C443EDA33C16273C /* Resources */,
+				154DEED270AF501972A1E0A7 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A67FBCB6FC52904186EE6E08 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				E36A612E05A8138D534FFB14 /* RoamShield */,
+			);
+			name = RoamShield;
+			packageProductDependencies = (
+				8AFEC2797CA637F41BA96CC8 /* RoamShieldKit */,
+			);
+			productName = RoamShield;
+			productReference = 93ABA190C4AB453A079BA86D /* RoamShield.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C92C74FE920828B9385D95F9 /* RoamShieldCallDirectory */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7FA43DFC96256BF7E678D58A /* Build configuration list for PBXNativeTarget "RoamShieldCallDirectory" */;
+			buildPhases = (
+				A2DF9EB62C2F01636BAD313E /* Sources */,
+				26B017DC3D8CD8C61EAC08D5 /* Frameworks */,
+				082554FDFFC5675B94C10729 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C8E36E7B80EE4FBC8171C89B /* CallDirectory */,
+			);
+			name = RoamShieldCallDirectory;
+			packageProductDependencies = (
+				7C4DD585628F260DDAF3CE5B /* RoamShieldKit */,
+			);
+			productName = RoamShieldCallDirectory;
+			productReference = 5ED6303BFBBD61F319ABEF0A /* RoamShieldCallDirectory.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4667C3EA294242EE64DAE044 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					755A04E6B4127DC00F09AB71 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C92C74FE920828B9385D95F9 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = 6FF06F314C20FA3E66B3682A /* Build configuration list for PBXProject "RoamShield" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 3BE8E8E3478C14DBF2C13EA7;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A71F5E44EC93FF9CB6E3C3E6 /* XCLocalSwiftPackageReference "RoamShieldKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AA69DA26BD63E623158977FF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				755A04E6B4127DC00F09AB71 /* RoamShield */,
+				C92C74FE920828B9385D95F9 /* RoamShieldCallDirectory */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EE93AC82C443EDA33C16273C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		082554FDFFC5675B94C10729 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1DF2FFB86C5A4B2F98A9C51C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2DF9EB62C2F01636BAD313E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A67FBCB6FC52904186EE6E08 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C92C74FE920828B9385D95F9 /* RoamShieldCallDirectory */;
+			targetProxy = FC3BCF01D1CFFE17BD7F7B02 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		6730ABBD6051A5C75E7781DE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		D6764814B4ABA7D7E283D40D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		67375D11BBA16F342C61378A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9448E71C74EC46A14698B116 /* Signing.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/RoamShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/RoamShield-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = RoamShield;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RS_BUNDLE_ID_PREFIX)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		9C865BD2972D4E3C940A54C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9448E71C74EC46A14698B116 /* Signing.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/RoamShield.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/RoamShield-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = RoamShield;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RS_BUNDLE_ID_PREFIX)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		904228F870E86DEAEC09AC33 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9448E71C74EC46A14698B116 /* Signing.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/CallDirectory.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/CallDirectory-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = RoamShield;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RS_BUNDLE_ID_PREFIX).CallDirectory";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		24087C634BC63BE8CF560A8F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9448E71C74EC46A14698B116 /* Signing.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/CallDirectory.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/CallDirectory-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = RoamShield;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RS_BUNDLE_ID_PREFIX).CallDirectory";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6FF06F314C20FA3E66B3682A /* Build configuration list for PBXProject "RoamShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6730ABBD6051A5C75E7781DE /* Debug */,
+				D6764814B4ABA7D7E283D40D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D5D8D5FC2E96BA81368E79F1 /* Build configuration list for PBXNativeTarget "RoamShield" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67375D11BBA16F342C61378A /* Debug */,
+				9C865BD2972D4E3C940A54C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7FA43DFC96256BF7E678D58A /* Build configuration list for PBXNativeTarget "RoamShieldCallDirectory" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				904228F870E86DEAEC09AC33 /* Debug */,
+				24087C634BC63BE8CF560A8F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A71F5E44EC93FF9CB6E3C3E6 /* XCLocalSwiftPackageReference "RoamShieldKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = RoamShieldKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8AFEC2797CA637F41BA96CC8 /* RoamShieldKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RoamShieldKit;
+		};
+		7C4DD585628F260DDAF3CE5B /* RoamShieldKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RoamShieldKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 4667C3EA294242EE64DAE044 /* Project object */;
+}

@@ -1,0 +1,11 @@
+// RoamShield signing settings, shared by the app and the call blocker extension.
+//
+// Easiest: in Xcode pick your Team under Signing & Capabilities for BOTH targets
+// (RoamShield and RoamShieldCallDirectory). Or type your Team ID here once.
+DEVELOPMENT_TEAM =
+
+// Bundle IDs must be unique to you. By default they end with your team ID, so they are.
+// Change this only if you want your own ID, for example com.yourname.roamshield.
+RS_BUNDLE_ID_PREFIX = com.roamshield.ios.t$(DEVELOPMENT_TEAM)
+
+RS_APP_GROUP_ID = group.$(RS_BUNDLE_ID_PREFIX)
