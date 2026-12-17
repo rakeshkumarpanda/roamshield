@@ -69,7 +69,8 @@ GUARD="$APP/com.roamshield.guard.LockGuardService"
 adb shell settings put secure enabled_accessibility_services "$GUARD"
 adb shell settings put secure accessibility_enabled 1
 sleep 3
-adb shell dumpsys accessibility | grep -q "LockGuardService" || { echo "::error::Lock screen guard service is not bound"; exit 1; }
+adb shell dumpsys accessibility > "$LOGS/accessibility.txt" || true
+grep -qi "lock screen guard\|LockGuardService" "$LOGS/accessibility.txt" || { echo "::error::Lock screen guard service is not bound"; exit 1; }
 open_tab 3; shot "light-5-settings-guard"
 adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin 1234
@@ -79,6 +80,8 @@ guard_log() { adb logcat -d -s RoamShieldGuard:* > "$LOGS/logcat-guard-$1.txt" |
 lock_phone
 adb shell dumpsys window | grep -iE "mDreamingLockscreen|isKeyguardShowing|mShowingLockscreen|KeyguardShowing" | head -5 || true
 ui_dump guard-0-locked
+echo "-- System UI ids and labels on the plain lock screen"
+grep -o 'resource-id="[^"]*"\|text="[^"]\+"\|content-desc="[^"]\+"' "$LOGS/guard-0-locked.xml" | sort | uniq -c | head -80 || true
 adb logcat -c
 sleep 4
 guard_log idle
@@ -89,6 +92,7 @@ fi
 adb logcat -c
 adb shell cmd statusbar expand-settings
 sleep 1; ui_dump guard-1-quick-settings
+grep -o 'resource-id="[^"]*"' "$LOGS/guard-1-quick-settings.xml" | sort -u | head -60 || true
 sleep 2; shot "guard-1-quick-settings-locked"
 guard_log qs
 grep -q "Closed Quick Settings" "$LOGS/logcat-guard-qs.txt" || { echo "::error::Quick Settings stayed open on the lock screen"; exit 1; }
@@ -99,6 +103,24 @@ sleep 1; ui_dump guard-2-power-menu
 sleep 2; shot "guard-2-power-menu-locked"
 guard_log power
 grep -q "Closed the power menu" "$LOGS/logcat-guard-power.txt" || { echo "::error::The power menu stayed open on the lock screen"; exit 1; }
+
+echo "-- after a restart, before the first unlock, the power menu must still close"
+adb reboot
+adb wait-for-device
+for i in $(seq 1 90); do
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+  sleep 2
+done
+sleep 20
+adb shell dumpsys accessibility > "$LOGS/accessibility-after-reboot.txt" || true
+guard_log boot
+grep -q "connected, switch on" "$LOGS/logcat-guard-boot.txt" || { echo "::error::Lock screen guard did not start before the first unlock"; exit 1; }
+adb logcat -c
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell input keyevent --longpress KEYCODE_POWER
+sleep 3; shot "guard-4-power-menu-after-restart"
+guard_log reboot
+grep -q "Closed the power menu" "$LOGS/logcat-guard-reboot.txt" || { echo "::error::The power menu stayed open after a restart"; exit 1; }
 
 echo "-- unlocked: Quick Settings must stay open"
 adb shell input keyevent KEYCODE_BACK

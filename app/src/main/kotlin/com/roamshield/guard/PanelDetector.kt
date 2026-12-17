@@ -21,26 +21,49 @@ internal object PanelDetector {
     private val powerMenuIdPrefixes = listOf("global_actions", "power_menu")
     private val powerMenuLabels = setOf("power off", "restart", "emergency")
 
-    fun isQuickSettings(root: AccessibilityNodeInfo): Boolean {
-        var labels = 0
-        return walk(root) { node ->
+    /** Returns what showed Quick Settings is open, or null when it is closed. */
+    fun quickSettings(root: AccessibilityNodeInfo): String? {
+        val labels = mutableListOf<String>()
+        var match: String? = null
+        walk(root) { node ->
             val id = node.viewIdResourceName?.substringAfter(":id/")
-            if (id != null && id in quickSettingsIds && node.isVisibleToUser) return@walk true
+            if (id != null && id in quickSettingsIds && isShown(node)) {
+                match = "id $id"
+                return@walk true
+            }
             val label = labelOf(node)
-            if (label != null && quickSettingsLabels.any { label.startsWith(it) } && node.isVisibleToUser) labels++
-            labels >= 2
+            if (label != null && quickSettingsLabels.any { label.startsWith(it) } && isShown(node)) labels += label
+            if (labels.size >= 2) match = "tiles ${labels.joinToString()}"
+            match != null
         }
+        return match
     }
 
-    fun isPowerMenu(root: AccessibilityNodeInfo): Boolean {
-        var labels = 0
-        return walk(root) { node ->
+    /** Returns what showed the power menu is open, or null when it is closed. */
+    fun powerMenu(root: AccessibilityNodeInfo): String? {
+        val labels = mutableListOf<String>()
+        var match: String? = null
+        walk(root) { node ->
             val id = node.viewIdResourceName?.substringAfter(":id/")
-            if (id != null && powerMenuIdPrefixes.any { id.startsWith(it) } && node.isVisibleToUser) return@walk true
+            if (id != null && powerMenuIdPrefixes.any { id.startsWith(it) } && isShown(node)) {
+                match = "id $id"
+                return@walk true
+            }
             val label = labelOf(node)
-            if (label != null && label in powerMenuLabels && node.isVisibleToUser) labels++
-            labels >= 2
+            if (label != null && label in powerMenuLabels && isShown(node)) labels += label
+            if (labels.size >= 2) match = "buttons ${labels.joinToString()}"
+            match != null
         }
+        return match
+    }
+
+    private val bounds = android.graphics.Rect()
+
+    /** Visible and at least 8 by 8 pixels on screen. Collapsed panels report zero-size bounds. */
+    private fun isShown(node: AccessibilityNodeInfo): Boolean {
+        if (!node.isVisibleToUser) return false
+        node.getBoundsInScreen(bounds)
+        return bounds.width() >= 8 && bounds.height() >= 8
     }
 
     private fun labelOf(node: AccessibilityNodeInfo): String? =

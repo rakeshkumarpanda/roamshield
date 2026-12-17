@@ -39,6 +39,7 @@
 
         <service
             android:name=".guard.LockGuardService"
+            android:directBootAware="true"
             android:exported="true"
             android:label="@string/lock_guard_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">

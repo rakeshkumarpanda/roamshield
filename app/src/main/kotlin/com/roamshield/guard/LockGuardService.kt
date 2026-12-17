@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -11,14 +12,6 @@ import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import com.roamshield.RoamShieldApp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 /**
  * Lock screen guard. While the phone is locked and the switch in Settings is on, it closes
@@ -29,7 +22,6 @@ import kotlinx.coroutines.launch
  * through accessibility and closes them. It does nothing while the phone is unlocked.
  */
 class LockGuardService : AccessibilityService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var keyguard: KeyguardManager
 
@@ -38,14 +30,16 @@ class LockGuardService : AccessibilityService() {
     private var lastAction = 0L
     private val recheck = Runnable { check() }
 
+    private var switchListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+
     override fun onServiceConnected() {
         keyguard = getSystemService(KeyguardManager::class.java)
-        val app = application as RoamShieldApp
-        scope.launch {
-            app.container.settings.settings.map { it.lockGuard }.distinctUntilChanged().collect {
-                enabled = it
-                Log.i(TAG, if (it) "Lock screen guard on" else "Lock screen guard off")
-            }
+        // Read from device-protected storage, so this also works after a restart before the first unlock.
+        enabled = GuardSwitch.isOn(this)
+        Log.i(TAG, "Lock screen guard connected, switch ${if (enabled) "on" else "off"}")
+        switchListener = GuardSwitch.listen(this) {
+            enabled = it
+            Log.i(TAG, if (it) "Lock screen guard on" else "Lock screen guard off")
         }
     }
 
@@ -68,9 +62,11 @@ class LockGuardService : AccessibilityService() {
         if (!enabled || !keyguard.isKeyguardLocked) return
         val roots = systemUiRoots()
         try {
+            val power = roots.firstNotNullOfOrNull { PanelDetector.powerMenu(it) }
+            val quick = if (power == null) roots.firstNotNullOfOrNull { PanelDetector.quickSettings(it) } else null
             when {
-                roots.any { PanelDetector.isPowerMenu(it) } -> closePowerMenu("buttons")
-                roots.any { PanelDetector.isQuickSettings(it) } -> closeShade()
+                power != null -> closePowerMenu(power)
+                quick != null -> closeShade(quick)
             }
         } finally {
             if (Build.VERSION.SDK_INT < 33) {
@@ -103,9 +99,9 @@ class LockGuardService : AccessibilityService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
     }
 
-    private fun closeShade() {
+    private fun closeShade(how: String) {
         if (!mayAct()) return
-        Log.i(TAG, "Closed Quick Settings on the lock screen")
+        Log.i(TAG, "Closed Quick Settings on the lock screen ($how)")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
         } else {
@@ -117,7 +113,7 @@ class LockGuardService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        scope.cancel()
+        switchListener?.let { GuardSwitch.stopListening(this, it) }
         super.onDestroy()
     }
 
