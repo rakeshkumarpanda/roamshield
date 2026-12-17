@@ -79,7 +79,8 @@ if ! adb shell pidof "$APP" > /dev/null; then
   echo "::error::Release build is not running after launch"; exit 1
 fi
 adb shell cmd role add-role-holder --user 0 android.app.role.CALL_SCREENING "$APP"
-place_call 1401234567
+# The emulator SIM is American, so send the number in international form.
+place_call +911401234567
 adb logcat -d > "$LOGS/logcat-release.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: Process: $APP" "$LOGS/logcat-release.txt" && { echo "::error::Release build crashed"; exit 1; }
 grep "RoamShield:" "$LOGS/logcat-release.txt" || true
